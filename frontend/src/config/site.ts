@@ -8,7 +8,7 @@ export const siteConfig = {
   ogImage: `${SITE_URL}/hide-tokyo-ghoul.png`,
   icon: `${SITE_URL}/icon.svg`,
   description:
-    "Hello, World!",
+    "Hello, World!. Gilang Abdian is a software engineer who likes to experiment and contribute to open-source projects",
   keywords:
     "Gilang Abdian, Software Engineer, Gilang, Abdian, gilangabdian, gilang, abdian, personal website, Personal Website, gilang abdian, software engineer, open-source",
   authors: [{ name: "Gilang Abdian" }],
