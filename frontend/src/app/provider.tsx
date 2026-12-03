@@ -8,7 +8,8 @@ import NProgress from "nprogress";
 
 function InitialProgress() {
   React.useEffect(() => {
-    // Start progress bar on initial load (hard refresh)
+    // Ensure spinner is disabled before starting on initial load (hard refresh)
+    NProgress.configure({ showSpinner: false });
     NProgress.start();
     // Quickly finish it since SSR is already loaded
     const t = setTimeout(() => {
@@ -30,21 +31,19 @@ export default function Provider({ children, ...props }: ThemeProviderProps) {
   return (
     <>
       <NextThemesProvider attribute="class" defaultTheme="dark" disableTransitionOnChange {...props}>
-        <React.Suspense fallback={null}>
-          <NextTopLoader
-            color="#9ca3af"
-            initialPosition={0.08}
-            crawlSpeed={200}
-            height={2}
-            crawl={true}
-            showSpinner={false}
-            easing="ease"
-            speed={200}
-            shadow="0 0 10px #9ca3af,0 0 5px #9ca3af"
-            zIndex={10000}
-            showAtBottom={false}
-          />
-        </React.Suspense>
+        <NextTopLoader
+          color="#9ca3af"
+          initialPosition={0.08}
+          crawlSpeed={200}
+          height={2}
+          crawl={true}
+          showSpinner={false}
+          easing="ease"
+          speed={200}
+          shadow="0 0 10px #9ca3af,0 0 5px #9ca3af"
+          zIndex={10000}
+          showAtBottom={false}
+        />
         <InitialProgress />
         {children}
       </NextThemesProvider>
