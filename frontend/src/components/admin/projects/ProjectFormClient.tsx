@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 
 import { adminUploadProject, adminUpdateProject, getSingleProject } from "@/lib/api/project";
 import { getSkills } from "@/lib/api/skill";

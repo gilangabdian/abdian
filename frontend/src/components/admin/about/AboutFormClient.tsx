@@ -16,7 +16,7 @@ import { RawHtml } from "@/components/admin/blogs/editor/RawHtml";
 import { Callout } from "@/components/admin/blogs/editor/Callout";
 import BlogEditorToolbar from "@/components/admin/blogs/BlogEditorToolbar";
 import "highlight.js/styles/night-owl.css";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { alertSuccess, alertError } from "@/lib/alert";
 import { getAboutPage, updateAboutPage } from "@/lib/api/about";
 import { formatGithubLinks } from "@/lib/github-link-formatter";

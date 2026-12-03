@@ -48,9 +48,12 @@ export default function HomepageClient({
     }
   }, []);
 
-  // Initialize Visitor Tracking
+  // Initialize Visitor Tracking (deferred to avoid competing with critical initial resources)
   useEffect(() => {
+    let cancelled = false;
+
     async function initVisitorTracking() {
+      if (cancelled) return;
       try {
         let deviceId = localStorage.getItem("device_id");
 
@@ -60,6 +63,8 @@ export default function HomepageClient({
           deviceId = result.visitorId;
           localStorage.setItem("device_id", deviceId);
         }
+
+        if (cancelled) return;
 
         let locationData = {};
         try {
@@ -78,10 +83,13 @@ export default function HomepageClient({
           console.warn("Failed to fetch GeoIP from client", geoErr);
         }
 
+        if (cancelled) return;
+
         logVisitor(deviceId as string, locationData).catch((err) =>
           console.error("Failed to log visitor", err)
         );
       } catch (err) {
+        if (cancelled) return;
         console.error("Failed to initialize FingerprintJS", err);
         let deviceId = localStorage.getItem("device_id");
         if (!deviceId) {
@@ -92,7 +100,31 @@ export default function HomepageClient({
       }
     }
 
-    initVisitorTracking();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let idleCallbackId: number | undefined;
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleCallbackId = window.requestIdleCallback(
+        () => {
+          initVisitorTracking();
+        },
+        { timeout: 2500 }
+      );
+    } else {
+      timeoutId = setTimeout(() => {
+        initVisitorTracking();
+      }, 2500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleCallbackId !== undefined && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleCallbackId);
+      }
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+    };
   }, []);
 
   // Handle Intro Screen Logic

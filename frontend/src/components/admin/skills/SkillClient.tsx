@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { ReactSortable } from "react-sortablejs";
 import { getSkills, addSkill, deleteSkill, updateSkill, bulkDeleteSkills, reorderSkills, updateSkillCategory, deleteSkillCategory } from "@/lib/api/skill";
 import { getProfile, saveProfile } from "@/lib/api/profile";
@@ -697,14 +697,14 @@ export default function SkillClient() {
                       {isSelectMode && (
                         <div className="absolute top-2 left-2 z-10">
                           <div className={`w-6 h-6 border-2 border-black flex items-center justify-center transition-colors ${selectedIds.includes(Number(skill.id)) ? 'bg-black text-white' : 'bg-white text-transparent'}`}>
-                            <Icon icon="lucide:check" width="16" strokeWidth="4" />
+                            <Icon icon="lucide:check" width="16" />
                           </div>
                         </div>
                       )}
                       
                       {!skill.is_active_on_home && (
                         <div className="absolute top-2 right-2 text-red-500" title="Hidden on Home">
-                          <Icon icon="lucide:eye-off" width="20" strokeWidth="2.5" />
+                          <Icon icon="lucide:eye-off" width="20" />
                         </div>
                       )}
                       
@@ -791,7 +791,7 @@ export default function SkillClient() {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white border-4 border-black p-6 md:p-8 max-w-xl w-full shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] relative flex flex-col max-h-[90vh]">
             <button onClick={() => setIsCategoryManagerOpen(false)} className="absolute top-4 right-4 hover:scale-110 transition-transform">
-              <Icon icon="lucide:x" width="24" strokeWidth="3" />
+              <Icon icon="lucide:x" width="24" />
             </button>
             <h2 className="font-black text-2xl mb-2 uppercase">Category Manager</h2>
             <p className="font-mono text-sm text-gray-600 mb-6 border-b-2 border-black pb-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { Skill } from "@/types";
 
 interface ProjectSkillSelectorProps {
@@ -47,7 +47,7 @@ export default function ProjectSkillSelector({
             <span className="font-mono uppercase">{skill.name}</span>
             {isSelected && (
               <div className="absolute -top-2 -right-2 bg-black text-white hover:text-black hover:bg-gray-100 border-2 border-black w-5 h-5 flex items-center justify-center rounded-full text-xs">
-                <Icon icon="lucide:check" strokeWidth={4} />
+                <Icon icon="lucide:check" />
               </div>
             )}
           </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 
 interface ProjectMediaUploadProps {
   activeMediaTab: "upload" | "youtube" | "twitter";

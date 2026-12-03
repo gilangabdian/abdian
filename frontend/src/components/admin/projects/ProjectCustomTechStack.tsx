@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { CustomTechStack } from "@/types";
 
 interface ProjectCustomTechStackProps {
@@ -51,7 +51,7 @@ export default function ProjectCustomTechStack({
                   }}
                   className="absolute -top-2 -right-2 bg-red-500 text-white hover:bg-red-600 border-2 border-black w-5 h-5 flex items-center justify-center rounded-full text-xs transition-colors"
                 >
-                  <Icon icon="lucide:x" strokeWidth={4} />
+                  <Icon icon="lucide:x" />
                 </button>
               </div>
             ))}

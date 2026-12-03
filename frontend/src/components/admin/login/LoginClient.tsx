@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { setToken } from "@/utils/auth";
 import { adminLogin } from "@/lib/api/admin";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { alertError } from "@/lib/alert";
 
 export default function LoginClient() {

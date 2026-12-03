@@ -1,4 +1,6 @@
-import "iconify-icon";
+"use client";
+
+import { Icon } from "@iconify-icon/react";
 
 interface PhotoControlsProps {
   isSquareGrid: boolean;
@@ -16,9 +18,10 @@ export default function PhotoControls({ isSquareGrid, onToggle }: PhotoControlsP
         className="flex items-center justify-center p-2 text-xl bg-transparent hover:bg-black/5 dark:hover:bg-white/10 rounded-md cursor-pointer focus:outline-none transition-colors"
         title="Switch View"
       >
-        <iconify-icon          icon={isSquareGrid ? "mdi:grid" : "ri:layout-masonry-line"}
+        <Icon
+          icon={isSquareGrid ? "mdi:grid" : "ri:layout-masonry-line"}
           className="text-gray-500 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors"
-        ></iconify-icon>
+        />
       </button>
     </div>
   );

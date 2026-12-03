@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { getAllArtworks, createArtwork, deleteArtwork, bulkDeleteArtworks } from "@/lib/api/artwork";
 import { alertSuccess, alertError, alertConfirm } from "@/lib/alert";
 

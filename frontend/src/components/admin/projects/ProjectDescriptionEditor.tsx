@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -5,7 +7,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import Link from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import Highlight from "@tiptap/extension-highlight";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 
 interface ProjectDescriptionEditorProps {
   value: string;

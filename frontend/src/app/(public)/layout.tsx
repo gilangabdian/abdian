@@ -1,5 +1,4 @@
 import React from "react";
-import "iconify-icon";
 import Navbar from "@/components/layouts/public/Navbar";
 import Footer from "@/components/layouts/public/Footer";
 import ScrollToTop from "@/components/global/ScrollToTop";

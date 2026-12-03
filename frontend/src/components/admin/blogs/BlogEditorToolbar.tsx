@@ -1,5 +1,7 @@
+"use client";
+
 import React from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { Editor } from "@tiptap/react";
 
 interface BlogEditorToolbarProps {

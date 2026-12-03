@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { marked } from "marked";
 import { getToken } from "@/utils/auth";
 import { Experience } from "@/types";

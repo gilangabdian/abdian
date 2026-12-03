@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { adminUploadCertificate, adminUpdateCertificate, getSingleCertificate } from "@/lib/api/certificate";
 import { alertSuccess, alertError } from "@/lib/alert";
 import { marked } from "marked";

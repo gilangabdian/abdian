@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 
 import { marked } from "marked";
+import { Icon } from "@iconify-icon/react";
 import { Certificate } from "@/types";
 
 interface FeaturedCertificateProps {
@@ -110,7 +111,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
             className="inline-flex items-center gap-2 px-8 py-3 bg-black text-white border border-transparent font-black uppercase tracking-wider text-sm rounded-lg shadow-sm hover:shadow-md hover:bg-black/90 hover:-translate-y-1 transition-all"
           >
             View All Certificates
-            <iconify-icon icon="lucide:arrow-right" className="text-lg" />
+            <Icon icon="lucide:arrow-right" className="text-lg" />
           </Link>
         </div>
       </div>
@@ -150,7 +151,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
                         <span className="text-[10px] uppercase tracking-wider font-mono font-normal">
                           Issued:
                         </span>
-                        <iconify-icon icon="lucide:calendar" className="w-3.5 h-3.5" />
+                        <Icon icon="lucide:calendar" className="w-3.5 h-3.5" />
                         {formatDate(selectedCert.start_date)} &middot; No Expiration
                       </>
                     ) : (
@@ -158,7 +159,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
                         <span className="text-[10px] uppercase tracking-wider font-mono font-normal">
                           Period:
                         </span>
-                        <iconify-icon icon="lucide:calendar" className="w-3.5 h-3.5" />
+                        <Icon icon="lucide:calendar" className="w-3.5 h-3.5" />
                         {formatDate(selectedCert.start_date)} &rarr; {formatDate(selectedCert.end_date)}
                       </>
                     )}
@@ -170,7 +171,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
                 onClick={closeModal}
                 className="cursor-pointer hidden md:block p-1 bg-red-500 hover:bg-red-600 border border-transparent text-white transition-colors rounded-full shrink-0 shadow-sm"
               >
-                <iconify-icon icon="mdi:close" className="text-xl" />
+                <Icon icon="mdi:close" className="text-xl" />
               </button>
             </div>
 
@@ -202,7 +203,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold border border-transparent rounded bg-black hover:bg-black/90 text-white dark:bg-white dark:hover:bg-gray-200 dark:!text-black transition-colors shadow-sm"
                   >
-                    <iconify-icon icon="mdi:certificate-outline" className="text-xl" />
+                    <Icon icon="mdi:certificate-outline" className="text-xl" />
                     Verify Credential
                   </a>
                 )}
@@ -211,7 +212,7 @@ export default function FeaturedCertificate({ certificates = [] }: FeaturedCerti
                   onClick={closeModal}
                   className="cursor-pointer w-full py-3 text-sm font-bold uppercase tracking-wider text-white bg-red-500 border border-transparent rounded hover:bg-red-600 transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
-                  <iconify-icon icon="mdi:close-circle-outline" className="text-xl" />
+                  <Icon icon="mdi:close-circle-outline" className="text-xl" />
                   Close Details
                 </button>
               </div>

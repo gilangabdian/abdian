@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import NProgress from "nprogress";
 import "nprogress/nprogress.css";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { Project } from "@/types";
 import ProjectCard from "./ProjectCard";
 

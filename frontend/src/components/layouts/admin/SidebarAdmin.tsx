@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 
 export default function SidebarAdmin({
   isMobileOpen,

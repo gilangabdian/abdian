@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { Project } from "@/types";
 import ProjectSidebar from "../project/ProjectSidebar";
 import ProjectContent from "../project/ProjectContent";

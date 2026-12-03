@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Skill, Profile } from '@/types';
-import { Icon } from '@iconify/react';
+import { Icon } from '@iconify-icon/react';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 

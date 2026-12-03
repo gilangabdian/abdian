@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import "@/app/globals.css";
-import "highlight.js/styles/night-owl.css";
 import Provider from "./provider";
-import Script from "next/script";
 import { Inter } from "next/font/google";
 import { SITE_URL, siteConfig } from "@/config/site";
 
@@ -60,8 +58,6 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Provider>{children}</Provider>
       </body>
-      {/* <Script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js" strategy="beforeInteractive" /> */}
-      <Script src="https://cdn.jsdelivr.net/npm/iconify-icon@3.0.0/dist/iconify-icon.min.js"></Script>
     </html>
   );
 }

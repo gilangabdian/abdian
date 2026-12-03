@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { getProfile, saveProfile } from "@/lib/api/profile";
 import { alertSuccess, alertError } from "@/lib/alert";
 import { getToken } from "@/utils/auth";

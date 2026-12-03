@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import {
   getAllProjects,
   getAdminProjects,

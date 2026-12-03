@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { getToken } from "@/utils/auth";
 import { getAllProjects, checkProjectsHealth } from "@/lib/api/project";
 import { getAllArtworks } from "@/lib/api/artwork";

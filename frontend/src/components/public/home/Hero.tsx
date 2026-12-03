@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useState, useRef, useMemo } from "re
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { Profile } from "@/types";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 // import LeaveMark from "./LeaveMark";
 import LiveStatus from "./LiveStatus";
 import HomeQuote from "./HomeQuote";

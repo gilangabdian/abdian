@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { getAllBlogsAdmin, deleteBlog, adminTogglePublishBlog, adminBulkDeleteBlogs } from "@/lib/api/blog";
 import { alertSuccess, alertError } from "@/lib/alert";
 

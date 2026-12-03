@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import ProjectDescriptionEditor from "./ProjectDescriptionEditor";
 
 export interface ProjectFormData {

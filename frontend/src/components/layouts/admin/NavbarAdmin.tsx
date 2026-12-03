@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { Icon } from "@iconify-icon/react";
 import { removeToken } from "@/utils/auth"; // Assuming an auth util
 
 export default function NavbarAdmin({ onToggleMenu }: { onToggleMenu: () => void }) {
@@ -19,7 +20,7 @@ export default function NavbarAdmin({ onToggleMenu }: { onToggleMenu: () => void
         <button
           onClick={onToggleMenu}
           className="md:hidden p-2 border-2 border-black bg-white hover:bg-gray-100 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:shadow-none active:translate-x-[2px] active:translate-y-[2px] flex items-center justify-center text-black">
-          <iconify-icon icon="lucide:menu" width="24" height="24" />
+          <Icon icon="lucide:menu" width={24} height={24} />
         </button>
 
         <h2 className="text-lg md:text-2xl font-black italic tracking-widest text-black drop-shadow-md truncate">

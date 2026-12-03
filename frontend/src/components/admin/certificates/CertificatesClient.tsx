@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Icon } from "@iconify/react";
+import { Icon } from "@iconify-icon/react";
 import { getAllCertificates, adminDeleteCertificate, adminUpdateCertificate } from "@/lib/api/certificate";
 import { alertSuccess, alertError, alertConfirmCertificate } from "@/lib/alert";
 import { marked } from "marked";

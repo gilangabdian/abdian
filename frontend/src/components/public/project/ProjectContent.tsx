@@ -1,5 +1,7 @@
+'use client';
+
 import React, { useEffect, useRef } from 'react';
-import { Icon } from '@iconify/react';
+import { Icon } from '@iconify-icon/react';
 import { Project } from '@/types';
 import { formatGithubLinks } from '@/lib/github-link-formatter';
 

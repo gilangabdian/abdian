@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Icon } from "@iconify-icon/react";
 import { Profile } from "@/types";
 
 export default function Navbar({ profile }: { profile?: Profile | null }) {
@@ -125,7 +126,7 @@ export default function Navbar({ profile }: { profile?: Profile | null }) {
                 ? "text-black dark:text-white"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
                 }`}>
-              <iconify-icon icon={link.icon} height="20" width="20" />
+              <Icon icon={link.icon} height={20} width={20} />
             </Link>
           );
         })}
@@ -137,10 +138,10 @@ export default function Navbar({ profile }: { profile?: Profile | null }) {
           className="cursor-pointer transition-colors duration-200 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
           suppressHydrationWarning>
           <span className="hidden dark:block">
-            <iconify-icon icon="lucide:sun" height="20" width="20" />
+            <Icon icon="lucide:sun" height={20} width={20} />
           </span>
           <span className="block dark:hidden">
-            <iconify-icon icon="ri:moon-line" height="20" width="20" />
+            <Icon icon="ri:moon-line" height={20} width={20} />
           </span>
         </button>
       </div>
@@ -189,7 +190,7 @@ export default function Navbar({ profile }: { profile?: Profile | null }) {
                 ? "text-black dark:text-white"
                 : "text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white"
                 }`}>
-              <iconify-icon icon={link.icon} height="20" width="20" />
+              <Icon icon={link.icon} height={20} width={20} />
             </Link>
           );
         })}
@@ -201,10 +202,10 @@ export default function Navbar({ profile }: { profile?: Profile | null }) {
           className="cursor-pointer transition-colors duration-200 text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white active:scale-95"
           suppressHydrationWarning>
           <span className="hidden dark:block">
-            <iconify-icon icon="lucide:sun" height="20" width="20" />
+            <Icon icon="lucide:sun" height={20} width={20} />
           </span>
           <span className="block dark:hidden">
-            <iconify-icon icon="ri:moon-line" height="20" width="20" />
+            <Icon icon="ri:moon-line" height={20} width={20} />
           </span>
         </button>
       </div>

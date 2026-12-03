@@ -5,6 +5,7 @@ import NProgress from "nprogress";
 import "nprogress/nprogress.css";
 import gsap from "gsap";
 import { marked } from "marked";
+import { Icon } from "@iconify-icon/react";
 import { Certificate } from "@/types";
 
 interface AllCertificatesClientProps {
@@ -181,7 +182,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
                         <span className="text-[10px] uppercase tracking-wider font-mono font-normal">
                           Issued:
                         </span>
-                        <iconify-icon icon="lucide:calendar" className="w-3.5 h-3.5"></iconify-icon>
+                        <Icon icon="lucide:calendar" className="w-3.5 h-3.5" />
                         {formatDate(selectedCert.start_date)} &middot; No Expiration
                       </>
                     ) : (
@@ -189,7 +190,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
                         <span className="text-[10px] uppercase tracking-wider font-mono font-normal">
                           Period:
                         </span>
-                        <iconify-icon icon="lucide:calendar" className="w-3.5 h-3.5"></iconify-icon>
+                        <Icon icon="lucide:calendar" className="w-3.5 h-3.5" />
                         {formatDate(selectedCert.start_date)} &rarr;{" "}
                         {formatDate(selectedCert.end_date)}
                       </>
@@ -202,7 +203,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
                 onClick={closeModal}
                 className="hidden md:block p-1 bg-red-500 hover:bg-red-600 border border-transparent text-white transition-colors rounded-full shrink-0 shadow-sm"
               >
-                <iconify-icon icon="mdi:close" className="text-xl"></iconify-icon>
+                <Icon icon="mdi:close" className="text-xl" />
               </button>
             </div>
 
@@ -234,7 +235,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 w-full py-3 text-sm font-bold border border-transparent rounded bg-black hover:bg-black/90 text-white dark:bg-white dark:hover:bg-gray-200 dark:!text-black transition-colors shadow-sm"
                   >
-                    <iconify-icon icon="mdi:certificate-outline" className="text-xl"></iconify-icon>
+                    <Icon icon="mdi:certificate-outline" className="text-xl" />
                     Verify Credential
                   </a>
                 )}
@@ -243,7 +244,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
                   onClick={closeModal}
                   className="w-full py-3 text-sm font-bold uppercase tracking-wider text-white bg-red-500 border border-transparent rounded hover:bg-red-600 transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
-                  <iconify-icon icon="mdi:close-circle-outline" className="text-xl"></iconify-icon>
+                  <Icon icon="mdi:close-circle-outline" className="text-xl" />
                   Close Details
                 </button>
               </div>
