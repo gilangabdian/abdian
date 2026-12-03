@@ -123,40 +123,6 @@ body:has(.public-theme) {
   }
 }
 
-/* NProgress Customization */
-#nprogress {
-  pointer-events: none;
-}
-
-#nprogress .bar {
-  background: #9ca3af !important;
-  /* Gray-400 line */
-  position: fixed;
-  z-index: 10000;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 3px;
-}
-
-#nprogress .peg {
-  display: block;
-  position: absolute;
-  right: 0px;
-  width: 100px;
-  height: 100%;
-  box-shadow:
-    0 0 10px #9ca3af,
-    0 0 5px #9ca3af !important;
-  opacity: 1;
-  transform: rotate(3deg) translate(0px, -4px);
-}
-
-#nprogress .spinner {
-  display: none !important;
-  /* Disable spinner, keep only top bar */
-}
-
 /* Navbar active item fix */
 .dark .public-theme .active-nav-item.text-gray-700 {
   color: #000000 !important;

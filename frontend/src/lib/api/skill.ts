@@ -1,32 +1,15 @@
 import { Skill } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getSkills = async (): Promise<Skill[]> => {
-  try {
-    const res = await fetch(`${API_URL}/skills`, {
-      next: { revalidate: 60, tags: ['skills'] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch skills', error);
-    return [];
-  }
+  const data = await publicFetch<Skill[]>(`${API_URL}/skills`, ['skills'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const getSingleSkill = async (id: string | number): Promise<Skill | null> => {
-  try {
-    const res = await fetch(`${API_URL}/skills/${id}`, {
-      next: { revalidate: 60, tags: ['skills', `skill-${id}`] },
-    });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (error) {
-    console.error('Failed to fetch skill', error);
-    return null;
-  }
+  return publicFetch<Skill | null>(`${API_URL}/skills/${id}`, ['skills', `skill-${id}`], null);
 };
 
 export const addSkill = async (token: string, formData: FormData) => {

@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import gsap from "gsap";
 import { marked } from "marked";
 import { Icon } from "@iconify-icon/react";

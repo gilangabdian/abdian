@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import gsap from "gsap";
 import PhotoControls from "./PhotoControls";
 import { Photo } from "@/types";

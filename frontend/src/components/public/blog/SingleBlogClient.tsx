@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import hljs from "highlight.js";
 import "highlight.js/styles/night-owl.css";
 import { Blog } from "@/types";

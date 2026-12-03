@@ -35,7 +35,7 @@ export default function Provider({ children, ...props }: ThemeProviderProps) {
             color="#9ca3af"
             initialPosition={0.08}
             crawlSpeed={200}
-            height={3}
+            height={2}
             crawl={true}
             showSpinner={false}
             easing="ease"

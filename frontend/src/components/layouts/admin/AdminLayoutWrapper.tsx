@@ -7,7 +7,6 @@ import FooterAdmin from "./FooterAdmin";
 import { useRouter, usePathname } from "next/navigation";
 import { getToken } from "@/utils/auth";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 
 export default function AdminLayoutWrapper({
   children,

@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import gsap from "gsap";
 import ArtworkControls from "./ArtworkControls";
 import { Artwork } from "@/types";

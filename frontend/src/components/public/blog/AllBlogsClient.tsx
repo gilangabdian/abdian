@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import { Icon } from "@iconify-icon/react";
 import { Blog } from "@/types";
 

@@ -1,5 +1,7 @@
 
 
+import { publicFetch } from './fetch-helper';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const submitContact = async (formData: FormData) => {
@@ -43,17 +45,8 @@ export const deleteMessage = async (token: string, id: string | number) => {
 };
 
 export const getAllContacts = async (): Promise<any[]> => {
-  try {
-    const res = await fetch(`${API_URL}/contacts`, {
-      next: { revalidate: 60, tags: ['contacts'] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch contacts', error);
-    return [];
-  }
+  const data = await publicFetch<any[]>(`${API_URL}/contacts`, ['contacts'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const adminUploadContact = async (token: string, data: any) => {

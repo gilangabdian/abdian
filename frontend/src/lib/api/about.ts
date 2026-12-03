@@ -1,3 +1,5 @@
+import { DEFAULT_REVALIDATE_SECONDS } from "./fetch-helper";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
 /**
@@ -6,7 +8,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
  */
 export async function getAboutPage() {
   const response = await fetch(`${API_URL}/about-page`, {
-    next: { revalidate: 60, tags: ['about-page'] }, // ISR + on-demand revalidation
+    next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: ['about-page'] }, // ISR + on-demand revalidation
+    signal: AbortSignal.timeout(10000),
   });
 
   if (!response.ok) {

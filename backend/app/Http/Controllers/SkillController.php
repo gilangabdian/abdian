@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreSkillRequest;
 use App\Http\Requests\UpdateSkillRequest;
 use App\Models\Skill;
+use App\Services\RevalidationService;
 use Illuminate\Support\Facades\Storage;
 use App\Traits\ImageUploadTrait;
 
@@ -24,6 +25,8 @@ class SkillController extends Controller
         // 2. Langsung simpan ke database
         // (Tidak ada proses upload file lagi karena 'identifier' cuma teks biasa)
         $skill = Skill::create($data);
+
+        RevalidationService::tag('skills');
 
         return response()->json([
             'message' => 'Skill created successfully',
@@ -46,6 +49,8 @@ class SkillController extends Controller
 
         $skill->update($data);
 
+        RevalidationService::tag('skills');
+
         return response()->json(['message' => 'Skill updated', 'data' => $skill]);
     }
 
@@ -60,6 +65,8 @@ class SkillController extends Controller
         $this->deleteFile($skill->icon_path);
 
         $skill->delete();
+
+        RevalidationService::tag('skills');
 
         return response()->json(['message' => 'Skill deleted']);
     }
@@ -77,6 +84,8 @@ class SkillController extends Controller
         }
 
         Skill::whereIn('id', $request->ids)->delete();
+
+        RevalidationService::tag('skills');
 
         return response()->json([
             'message' => 'Skills deleted successfully'
@@ -96,6 +105,8 @@ class SkillController extends Controller
         foreach ($ids as $index => $id) {
             Skill::where('id', $id)->update(['order_number' => $index]);
         }
+
+        RevalidationService::tag('skills');
 
         return response()->json([
             'message' => 'Skills reordered successfully'
@@ -135,8 +146,11 @@ class SkillController extends Controller
 
             if ($changed) {
                 $profile->save();
+                RevalidationService::tag('profile');
             }
         }
+
+        RevalidationService::tag('skills');
 
         return response()->json([
             'message' => 'Kategori berhasil diubah menjadi ' . $newName
@@ -172,8 +186,11 @@ class SkillController extends Controller
 
             if ($changed) {
                 $profile->save();
+                RevalidationService::tag('profile');
             }
         }
+
+        RevalidationService::tag('skills');
 
         return response()->json([
             'message' => 'Kategori berhasil dihapus dan skill didalamnya dipindahkan ke Uncategorized'

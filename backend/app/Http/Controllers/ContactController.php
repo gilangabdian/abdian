@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreContactRequest;
 use App\Http\Requests\UpdateContactRequest;
 use App\Models\Contact;
+use App\Services\RevalidationService;
 
 // use Illuminate\Support\Facades\Storage; // HAPUS ATAU KOMENTAR BARIS INI (Gak butuh lagi)
 
@@ -24,6 +25,9 @@ class ContactController extends Controller
         // 2. Langsung simpan (karena icon cuma text string, gak perlu upload)
         $contact = Contact::create($data);
 
+        RevalidationService::tag('contacts');
+        RevalidationService::tag('profile');
+
         return response()->json(['message' => 'Contact created', 'data' => $contact], 201);
     }
 
@@ -40,6 +44,9 @@ class ContactController extends Controller
         // 3. Update langsung datanya
         $contact->update($data);
 
+        RevalidationService::tag('contacts');
+        RevalidationService::tag('profile');
+
         return response()->json(['message' => 'Contact updated', 'data' => $contact]);
     }
 
@@ -49,6 +56,9 @@ class ContactController extends Controller
 
         // 4. Hapus data di DB saja (gak perlu hapus file di storage)
         $contact->delete();
+
+        RevalidationService::tag('contacts');
+        RevalidationService::tag('profile');
 
         return response()->json(['message' => 'Contact deleted']);
     }

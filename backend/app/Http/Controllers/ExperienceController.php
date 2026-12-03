@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreExperienceRequest;
 use App\Http\Requests\UpdateExperienceRequest;
 use App\Models\Experience;
+use App\Services\RevalidationService;
 
 class ExperienceController extends Controller
 {
@@ -23,6 +24,7 @@ class ExperienceController extends Controller
     public function store(StoreExperienceRequest $request)
     {
         $experience = Experience::create($request->validated());
+        RevalidationService::tag('experiences');
         return response()->json(['message' => 'Experience created', 'data' => $experience], 201);
     }
 
@@ -30,6 +32,7 @@ class ExperienceController extends Controller
     {
         $experience = Experience::findOrFail($id);
         $experience->update($request->validated());
+        RevalidationService::tag('experiences');
         return response()->json(['message' => 'Experience updated', 'data' => $experience]);
     }
 
@@ -41,6 +44,7 @@ class ExperienceController extends Controller
     public function destroy($id)
     {
         Experience::findOrFail($id)->delete();
+        RevalidationService::tag('experiences');
         return response()->json(['message' => 'Experience deleted']);
     }
 }

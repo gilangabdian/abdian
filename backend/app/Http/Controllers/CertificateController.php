@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCertificateRequest;
 use App\Http\Requests\UpdateCertificateRequest;
 use App\Models\Certificate;
+use App\Services\RevalidationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Traits\ImageUploadTrait;
@@ -45,6 +46,8 @@ class CertificateController extends Controller
 
         $certificate = Certificate::create($data);
 
+        RevalidationService::tag('certificates');
+
         return response()->json([
             'message' => 'Certificate created',
             'data' => $certificate,
@@ -68,6 +71,8 @@ class CertificateController extends Controller
 
         $certificate->update($data);
 
+        RevalidationService::tag('certificates');
+
         return response()->json([
             'message' => 'Certificate updated',
             'data' => $certificate->fresh(), // Mengambil data terbaru termasuk URL gambar baru
@@ -87,6 +92,9 @@ class CertificateController extends Controller
         $this->deleteFile($certificate->image_path);
 
         $certificate->delete();
+
+        RevalidationService::tag('certificates');
+
         return response()->json(['message' => 'Certificate deleted']);
     }
 }

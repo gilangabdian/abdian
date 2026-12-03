@@ -29,9 +29,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Tag is required and must be a string" }, { status: 400 });
     }
 
-    // Revalidate all fetches with this tag
-    // @ts-expect-error
-    revalidateTag(tag);
+    // Revalidate all fetches with this tag (Next.js 16 immediate expiration for admin writes)
+    revalidateTag(tag, { expire: 0 });
 
     return NextResponse.json({ revalidated: true, tag, now: Date.now() });
   } catch (error) {

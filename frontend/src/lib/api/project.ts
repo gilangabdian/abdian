@@ -1,21 +1,13 @@
 import { Project } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getAllProjects = async (queryParams: Record<string, string> = {}): Promise<Project[]> => {
-  try {
-    const queryString = new URLSearchParams(queryParams).toString();
-    const url = `${API_URL}/projects${queryString ? `?${queryString}` : ''}`;
-    const res = await fetch(url, {
-      next: { revalidate: 60, tags: ['projects'] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch projects', error);
-    return [];
-  }
+  const queryString = new URLSearchParams(queryParams).toString();
+  const url = `${API_URL}/projects${queryString ? `?${queryString}` : ''}`;
+  const data = await publicFetch<Project[]>(url, ['projects'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const checkProjectsHealth = async () => {
@@ -23,17 +15,7 @@ export const checkProjectsHealth = async () => {
 };
 
 export const getSingleProject = async (idOrSlug: string | number): Promise<Project | null> => {
-  try {
-    const res = await fetch(`${API_URL}/projects/${idOrSlug}`, {
-      next: { revalidate: 60, tags: ['projects', `project-${idOrSlug}`] },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch single project', error);
-    return null;
-  }
+  return publicFetch<Project | null>(`${API_URL}/projects/${idOrSlug}`, ['projects', `project-${idOrSlug}`], null);
 };
 
 export const adminUploadProject = async (

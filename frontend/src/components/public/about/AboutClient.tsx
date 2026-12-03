@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
 import { Profile } from "@/types";
 
 import TableOfContents from "@/components/global/TableOfContents";

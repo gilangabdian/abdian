@@ -1,35 +1,17 @@
 import { Photo } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getAllPhotos = async (queryParams: Record<string, string> = {}): Promise<Photo[]> => {
-  try {
-    const queryString = new URLSearchParams(queryParams).toString();
-    const url = `${API_URL}/photos${queryString ? `?${queryString}` : ''}`;
-    const res = await fetch(url, {
-      next: { revalidate: 60, tags: ['photos'] },
-    });
-    if (!res.ok) return [];
-    const responseData = await res.json();
-    return Array.isArray(responseData) ? responseData : (responseData.data || []);
-  } catch (error) {
-    console.error('Failed to fetch photos', error);
-    return [];
-  }
+  const queryString = new URLSearchParams(queryParams).toString();
+  const url = `${API_URL}/photos${queryString ? `?${queryString}` : ''}`;
+  const data = await publicFetch<Photo[]>(url, ['photos'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const getPhotoById = async (id: string | number): Promise<Photo | null> => {
-  try {
-    const res = await fetch(`${API_URL}/photos/${id}`, {
-      next: { revalidate: 60, tags: ['photos', `photo-${id}`] },
-    });
-    if (!res.ok) return null;
-    const responseData = await res.json();
-    return responseData.data !== undefined ? responseData.data : responseData;
-  } catch (error) {
-    console.error('Failed to fetch photo', error);
-    return null;
-  }
+  return publicFetch<Photo | null>(`${API_URL}/photos/${id}`, ['photos', `photo-${id}`], null);
 };
 
 export const createPhoto = async (token: string, formData: FormData) => {

@@ -1,35 +1,17 @@
 import { Certificate } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getAllCertificates = async (queryParams: Record<string, string> = {}): Promise<Certificate[]> => {
-  try {
-    const queryString = new URLSearchParams(queryParams).toString();
-    const url = `${API_URL}/certificates${queryString ? `?${queryString}` : ''}`;
-    const res = await fetch(url, {
-      next: { revalidate: 60, tags: ['certificates'] },
-    });
-    if (!res.ok) return [];
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch certificates', error);
-    return [];
-  }
+  const queryString = new URLSearchParams(queryParams).toString();
+  const url = `${API_URL}/certificates${queryString ? `?${queryString}` : ''}`;
+  const data = await publicFetch<Certificate[]>(url, ['certificates'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const getSingleCertificate = async (id: string | number): Promise<Certificate | null> => {
-  try {
-    const res = await fetch(`${API_URL}/certificates/${id}`, {
-      next: { revalidate: 60, tags: ['certificates', `certificate-${id}`] },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch certificate', error);
-    return null;
-  }
+  return publicFetch<Certificate | null>(`${API_URL}/certificates/${id}`, ['certificates', `certificate-${id}`], null);
 };
 
 export const adminUploadCertificate = async (token: string, formData: FormData) => {

@@ -1,21 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import React, { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import NProgress from "nprogress";
-import "nprogress/nprogress.css";
-import fpPromise from "@fingerprintjs/fingerprintjs";
 import { logVisitor, getGeoJSLocation } from "@/lib/api/visitor";
 
 import Hero from "./Hero";
-import Tech from "./Tech";
-import FeaturedProject from "./FeaturedProject";
-import FeaturedCertificate from "./FeaturedCertificate";
-import Experience from "./Experience";
-import InitialLoadingScreen from "@/components/global/InitialLoadingScreen";
 import { Profile, Skill, Project, Certificate, Experience as ExperienceType } from "@/types";
+
+const Tech = dynamic(() => import("./Tech"));
+const FeaturedProject = dynamic(() => import("./FeaturedProject"));
+const FeaturedCertificate = dynamic(() => import("./FeaturedCertificate"));
+const Experience = dynamic(() => import("./Experience"));
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -34,21 +33,16 @@ export default function HomepageClient({
   certificates,
   experiences,
 }: HomepageClientProps) {
-  const [hasSeenIntro, setHasSeenIntro] = useState(false);
-
-  const [isFadingOut, setIsFadingOut] = useState(false);
-  const [loadingPercent, setLoadingPercent] = useState(0);
-
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useLayoutEffect(() => {
-    if (typeof window !== "undefined" && sessionStorage.getItem('has_seen_intro') === 'true') {
-      document.documentElement.classList.add('skip-intro');
-      setHasSeenIntro(true);
-    }
+  // Sync top progress bar & ScrollTrigger on initial mount
+  useEffect(() => {
+    NProgress.done();
+    const timer = setTimeout(() => ScrollTrigger.refresh(), 200);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Initialize Visitor Tracking (deferred to avoid competing with critical initial resources)
+  // Initialize Visitor Tracking (deferred & dynamically imported to keep initial bundle lean)
   useEffect(() => {
     let cancelled = false;
 
@@ -58,6 +52,8 @@ export default function HomepageClient({
         let deviceId = localStorage.getItem("device_id");
 
         if (!deviceId) {
+          const { default: fpPromise } = await import("@fingerprintjs/fingerprintjs");
+          if (cancelled) return;
           const fp = await fpPromise.load();
           const result = await fp.get();
           deviceId = result.visitorId;
@@ -127,84 +123,6 @@ export default function HomepageClient({
     };
   }, []);
 
-  // Handle Intro Screen Logic
-  useEffect(() => {
-    const isReturningVisitor = sessionStorage.getItem("has_seen_intro") === "true";
-
-    // Jika sudah pernah melihat di tab ini, langsung hilangkan dari React DOM
-    if (isReturningVisitor) {
-      NProgress.done();
-      setHasSeenIntro(true);
-      window.dispatchEvent(new CustomEvent("content-loaded"));
-      setTimeout(() => ScrollTrigger.refresh(), 200);
-      return;
-    }
-
-    let percent = 0;
-
-    // Animasi selalu pelan (300ms) untuk mensimulasikan Vue behavior di tab baru
-    const interval = setInterval(() => {
-      percent += Math.floor(Math.random() * 3) + 1;
-      if (percent > 95) percent = 95;
-      setLoadingPercent(percent);
-    }, 300);
-
-    const preloadImage = (url: string) => {
-      return new Promise<void>((resolve) => {
-        if (!url) {
-          resolve();
-          return;
-        }
-        const img = new Image();
-        img.src = url;
-        img.onload = () => resolve();
-        img.onerror = () => resolve();
-      });
-    };
-
-    const finalizeLoading = () => {
-      clearInterval(interval);
-      setLoadingPercent(100);
-      NProgress.done();
-
-      setTimeout(() => {
-        setIsFadingOut(true);
-        setTimeout(() => {
-          setHasSeenIntro(true);
-          sessionStorage.setItem("has_seen_intro", "true");
-          window.dispatchEvent(new CustomEvent("content-loaded"));
-          setTimeout(() => ScrollTrigger.refresh(), 200);
-        }, 500);
-      }, 850);
-    };
-
-    // Simulasi pengambilan API (1500ms) seperti Vue agar loadingnya jalan
-    setTimeout(() => {
-      // Only preload hero photo when profile picture is explicitly visible
-      const isVisible = profile?.about?.show_profile_picture !== false;
-      const heroPhotoUrls = isVisible ? (profile?.about?.hero_photo_urls ?? []) : [];
-      let heroPhotoIndex = 0;
-      try {
-        const saved = parseInt(localStorage.getItem("hero_last_index") ?? "", 10);
-        if (!isNaN(saved) && saved > 0 && saved < heroPhotoUrls.length) {
-          heroPhotoIndex = saved;
-        }
-      } catch {
-        // localStorage may be blocked; fall back to the first photo
-      }
-      const firstHeroPhoto = heroPhotoUrls[heroPhotoIndex];
-      if (firstHeroPhoto) {
-        preloadImage(firstHeroPhoto).then(() => {
-          finalizeLoading();
-        });
-      } else {
-        finalizeLoading();
-      }
-    }, 1500);
-
-    return () => clearInterval(interval);
-  }, [profile?.about?.hero_photo_urls, profile?.about?.show_profile_picture]);
-
   // Removed GSAP Stacking Animation per user request because it caused visual bugs in Next.js
 
   const heroPhotos = profile?.about?.hero_photo_urls || [];
@@ -230,59 +148,36 @@ export default function HomepageClient({
       ref={containerRef}
     >
 
-      <style
-        dangerouslySetInnerHTML={{
-          __html: `
-            .skip-intro #initial-loader-overlay {
-              display: none !important;
-            }
-            .skip-intro #main-content-wrapper {
-              opacity: 1 !important;
-              height: auto !important;
-              overflow: visible !important;
-              animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-            }
-            ${isNonScrollableMinimalHome
-              ? `
-            html:has([data-minimal-home="true"]),
-            body:has([data-minimal-home="true"]) {
-              height: 100dvh !important;
-              max-height: 100dvh !important;
-              overflow: hidden !important;
-            }
-            .public-theme:has([data-minimal-home="true"]) {
-              height: 100dvh !important;
-              min-height: 100dvh !important;
-              max-height: 100dvh !important;
-              overflow: hidden !important;
-            }
-            .public-theme:has([data-minimal-home="true"]) > main {
-              flex: 1 1 0% !important;
-              min-height: 0 !important;
-              overflow: hidden !important;
-            }
-            `
-              : ""
-            }
-          `,
-        }}
-      />
-
-      {/* Overlay Animasi 0-100% Selalu Render dari SSR (tapi disembunyikan CSS jika refresh) */}
-      {!hasSeenIntro && (
-        <div id="initial-loader-overlay">
-          <InitialLoadingScreen percent={loadingPercent} isFadingOut={isFadingOut} />
-        </div>
+      {isNonScrollableMinimalHome && (
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+              html:has([data-minimal-home="true"]),
+              body:has([data-minimal-home="true"]) {
+                height: 100dvh !important;
+                max-height: 100dvh !important;
+                overflow: hidden !important;
+              }
+              .public-theme:has([data-minimal-home="true"]) {
+                height: 100dvh !important;
+                min-height: 100dvh !important;
+                max-height: 100dvh !important;
+                overflow: hidden !important;
+              }
+              .public-theme:has([data-minimal-home="true"]) > main {
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                overflow: hidden !important;
+              }
+            `,
+          }}
+        />
       )}
 
-      {/* Konten Web */}
-      <div
-        id="main-content-wrapper"
-        className={`transition-opacity duration-500 ${hasSeenIntro || isFadingOut ? "opacity-100 animate-in" : "opacity-0 h-screen overflow-hidden"}`}
-      >
+      {/* Konten Web (Langsung visible sejak SSR untuk instant paint & SEO/GSC) */}
+      <div id="main-content-wrapper">
         <Hero
           profile={profile}
-          isContentVisible={hasSeenIntro || isFadingOut}
           hasBelowFoldSections={hasBelowFoldSections}
         />
 

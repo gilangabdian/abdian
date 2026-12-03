@@ -1,19 +1,10 @@
 import type { Profile } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getProfile = async (): Promise<Profile | null> => {
-  try {
-    const res = await fetch(`${API_URL}/profile`, {
-      next: { revalidate: 60, tags: ['profile'] },
-    });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return json.data !== undefined ? json.data : json;
-  } catch (error) {
-    console.error('Failed to fetch profile', error);
-    return null;
-  }
+  return publicFetch<Profile | null>(`${API_URL}/profile`, ['profile'], null);
 };
 
 /**

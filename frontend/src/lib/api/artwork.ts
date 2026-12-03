@@ -1,35 +1,17 @@
 import { Artwork } from '@/types';
+import { publicFetch } from './fetch-helper';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export const getAllArtworks = async (queryParams: Record<string, string> = {}): Promise<Artwork[]> => {
-  try {
-    const queryString = new URLSearchParams(queryParams).toString();
-    const url = `${API_URL}/artworks${queryString ? `?${queryString}` : ''}`;
-    const res = await fetch(url, {
-      next: { revalidate: 60, tags: ['artworks'] },
-    });
-    if (!res.ok) return [];
-    const responseData = await res.json();
-    return Array.isArray(responseData) ? responseData : (responseData.data || []);
-  } catch (error) {
-    console.error('Failed to fetch artworks', error);
-    return [];
-  }
+  const queryString = new URLSearchParams(queryParams).toString();
+  const url = `${API_URL}/artworks${queryString ? `?${queryString}` : ''}`;
+  const data = await publicFetch<Artwork[]>(url, ['artworks'], []);
+  return Array.isArray(data) ? data : [];
 };
 
 export const getArtworkById = async (id: string | number): Promise<Artwork | null> => {
-  try {
-    const res = await fetch(`${API_URL}/artworks/${id}`, {
-      next: { revalidate: 60, tags: ['artworks', `artwork-${id}`] },
-    });
-    if (!res.ok) return null;
-    const responseData = await res.json();
-    return responseData.data !== undefined ? responseData.data : responseData;
-  } catch (error) {
-    console.error('Failed to fetch artwork', error);
-    return null;
-  }
+  return publicFetch<Artwork | null>(`${API_URL}/artworks/${id}`, ['artworks', `artwork-${id}`], null);
 };
 
 export const createArtwork = async (token: string, formData: FormData) => {

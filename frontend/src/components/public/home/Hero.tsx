@@ -8,25 +8,35 @@ import { Icon } from "@iconify-icon/react";
 // import LeaveMark from "./LeaveMark";
 import LiveStatus from "./LiveStatus";
 import HomeQuote from "./HomeQuote";
-import hljs from "highlight.js";
-import "highlight.js/styles/night-owl.css";
 
 // Memoized component to prevent dangerouslySetInnerHTML overwrite on every re-render
 // (Hero re-renders every 500ms from cursorVisible blink, which would wipe hljs highlights)
-// This is the same pattern used in SingleBlogClient.tsx -> BlogContent
+// Dynamically loads highlight.js (~900 KB) ONLY if <pre><code> blocks actually exist in Hero
 const HeroDescriptionContent = React.memo(({ html }: { html: string }) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => {
-      if (ref.current) {
-        ref.current.querySelectorAll("pre code").forEach((block) => {
-          block.removeAttribute("data-highlighted");
-          hljs.highlightElement(block as HTMLElement);
-        });
-      }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      if (cancelled || !ref.current) return;
+      const blocks = ref.current.querySelectorAll("pre code");
+      if (blocks.length === 0) return;
+
+      const [{ default: hljs }] = await Promise.all([
+        import("highlight.js"),
+        import("highlight.js/styles/night-owl.css"),
+      ]);
+      if (cancelled) return;
+
+      blocks.forEach((block) => {
+        block.removeAttribute("data-highlighted");
+        hljs.highlightElement(block as HTMLElement);
+      });
     }, 10);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [html]);
 
   return (
@@ -744,6 +754,7 @@ export default function Hero({
               <img
                 key={photoInstanceKey}
                 loading="eager"
+                fetchPriority="high"
                 src={heroPhotos[currentIndex]}
                 alt={profile.about.name}
                 onMouseEnter={handleMouseEnter}
