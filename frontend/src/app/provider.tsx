@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider, type ThemeProviderProps } from "next-themes";
 import { initConsoleFeatures } from "@/utils/consoleManager";
+import { initPointerTracker } from "@/lib/pointer-tracker";
 import NextTopLoader from "nextjs-toploader";
 import NProgress from "nprogress";
 
@@ -46,6 +47,7 @@ function InitialProgress() {
 export default function Provider({ children, ...props }: ThemeProviderProps) {
   React.useEffect(() => {
     initConsoleFeatures();
+    initPointerTracker();
   }, []);
 
   return (

@@ -36,8 +36,8 @@ export default function TableOfContents({
         .dark .toc-sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
       `}</style>
       <div
-        className={`hidden lg:block fixed left-0 top-28 bottom-0 w-[calc(50%-24rem)] z-40 pointer-events-auto transition-all duration-300 ease-in-out ${
-          show ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-4"
+        className={`hidden lg:block fixed left-0 top-28 bottom-0 w-[calc(50%-17.5rem)] z-40 transition-all duration-300 ease-in-out ${
+          show ? "opacity-100 translate-x-0 pointer-events-auto" : "opacity-0 -translate-x-4 pointer-events-none"
         }`}
         onMouseEnter={onMouseEnter}
         onMouseLeave={onMouseLeave}>
