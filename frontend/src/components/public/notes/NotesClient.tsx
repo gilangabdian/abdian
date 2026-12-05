@@ -1,65 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useEffect, useCallback } from "react";
 import NProgress from "nprogress";
-import hljs from "highlight.js";
-import "highlight.js/styles/night-owl.css";
 import { Blog } from "@/types";
-import { formatGithubLinks } from "@/lib/github-link-formatter";
+import ImageLightbox from "@/components/global/ImageLightbox";
+import RichTextContent from "@/components/public/RichTextContent";
 
 interface NotesClientProps {
   initialNotes: Blog[];
 }
-
-interface NoteContentProps {
-  content: string;
-  onImageClick: (url: string) => void;
-}
-
-const NoteContent = React.memo(({ content, onImageClick }: NoteContentProps) => {
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!contentRef.current) return;
-
-    hljs.configure({ ignoreUnescapedHTML: true });
-
-    const t = setTimeout(() => {
-      if (contentRef.current) {
-        formatGithubLinks(contentRef.current);
-
-        const codeBlocks = contentRef.current.querySelectorAll("pre code");
-        codeBlocks.forEach((block) => {
-          block.removeAttribute("data-highlighted");
-          hljs.highlightElement(block as HTMLElement);
-        });
-      }
-    }, 10);
-
-    return () => clearTimeout(t);
-  }, [content]);
-
-  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const target = e.target as HTMLElement;
-    if (target.closest('a[data-github-formatted="true"]')) return;
-    if (target.tagName === "IMG") {
-      const src = (target as HTMLImageElement).src;
-      if (src) onImageClick(src);
-    }
-  };
-
-  return (
-    <div
-      ref={contentRef}
-      className="flex-grow min-w-0 w-full prose prose-neutral dark:prose-invert prose-lg max-w-none prose-headings:font-black prose-headings:text-black dark:prose-headings:text-white prose-img:rounded-lg [&_div.callout]:flex [&_div.callout]:my-6 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:dark:border-neutral-700 [&_div.callout]:relative [&_div.callout]:pl-6 [&_div.callout]:py-1 [&_div.callout]:text-sm [&_div.callout]:md:text-base [&_div.callout]:text-neutral-400 [&_div.callout]:dark:text-neutral-500 [&_div.callout]:not-italic"
-      dangerouslySetInnerHTML={{ __html: content }}
-      onClick={handleClick}
-    />
-  );
-});
-
-NoteContent.displayName = "NoteContent";
 
 export default function NotesClient({ initialNotes }: NotesClientProps) {
   const [notes] = useState<Blog[]>(initialNotes);
@@ -103,89 +52,6 @@ export default function NotesClient({ initialNotes }: NotesClientProps) {
 
         {notes.length > 0 && (
           <div className="w-full flex flex-col relative">
-            <style>{`
-            div.callout {
-                position: relative !important;
-              }
-            .prose div.callout p { color: #a3a3a3 !important; }
-            .dark .prose div.callout p { color: #737373 !important; }
-              div.callout::before {
-                content: '';
-                position: absolute;
-                left: 0;
-                top:1.5em;
-                bottom: 1.5em;
-                width: 4px;
-                background: #d4d4d8;
-                border-radius: 2px;
-              }
-              .dark div.callout::before {
-                background: #404040;
-              }
-              /* Custom blockquote styling to match callout border */
-              .prose blockquote {
-                position: relative !important;
-                border-left: none !important;
-                padding-left: 1.5rem !important;
-              }
-              .prose blockquote::before {
-                content: '';
-                position: absolute;
-                left: 0;
-                top: 0.5em;
-                bottom: 0.5em;
-                width: 4px;
-                background: #d4d4d8;
-                border-radius: 2px;
-              }
-              .dark .prose blockquote::before {
-                background: #404040;
-              }
-              /* Links: underline only on hover */
-              .prose a {
-                text-decoration: none !important;
-              }
-              .prose a:hover {
-                text-decoration: underline !important;
-                text-decoration-color: inherit !important;
-              }
-              .prose p:empty::before { content: "\\00a0"; display: inline-block; }
-              .prose p { color: #404040  !important; font-size: 16px; line-height: 28px }
-              .dark .prose p { color: #a3a3a3  !important; }
-              .prose a { font-weight: 400 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-              .dark .prose a { color: #e5e5e5 !important; text-decoration-color: #3f3f46 !important; }
-              .prose a:hover { text-decoration-color: #171717 !important; }
-              .dark .prose a:hover { text-decoration-color: #e5e5e5 !important; }
-              .prose img { display: block; margin: 1.5em auto; max-width: 100%; height: auto; }
-              .prose h2 { position: relative;  font-weight:normal; font-size: 24px; margin-bottom: 0.5em !important;  }
-              .prose h3 { position: relative;  font-weight:normal; font-size: 20px; margin-bottom: 0.4em !important; }
-              .prose h2::before, .prose h3::before { content: "#"; position: absolute; left: -1em; opacity: 0; color: #a3a3a3; transition: opacity 0.2s ease-in-out; }
-              .prose h2:hover::before, .prose h3:hover::before { opacity: 1; }
-              .prose h2 + p,
-              .prose h3 + p {
-                margin-top: 0px !important;
-              }
-              .prose ul {
-                list-style-type: disc;
-                padding-left: 1.5em;
-                margin-top: 0.5em !important;
-                margin-bottom: 0.5em !important;
-              }
-              .prose ol {
-                list-style-type: decimal;
-                padding-left: 1.5em;
-                margin-top: 0.5em !important;
-                margin-bottom: 0.5em !important;
-              }
-              .prose li {
-                margin-top: 0.25em !important;
-                margin-bottom: 0.25em !important;
-              }
-              .prose li p {
-                margin-top: 0px !important;
-                margin-bottom: 0px !important;
-              }
-            `}</style>
             {/* Language Toggle */}
             <div className="mb-10 flex items-center justify-start z-20">
               <label className="flex items-center gap-2 text-sm text-black/30 dark:text-white/30">
@@ -221,7 +87,14 @@ export default function NotesClient({ initialNotes }: NotesClientProps) {
                     </div>
 
                     {/* Note Content */}
-                    <NoteContent content={content} onImageClick={handleImageClick} />
+                    <RichTextContent
+                      html={content}
+                      variant="article"
+                      tightHeadingGap
+                      enableCodeHighlight
+                      onImageClick={handleImageClick}
+                      className="flex-grow min-w-0 w-full"
+                    />
                   </div>
                 );
               })}
@@ -230,16 +103,7 @@ export default function NotesClient({ initialNotes }: NotesClientProps) {
         )}
       </div>
 
-      {selectedImage &&
-        typeof window !== "undefined" &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm"
-            onClick={() => setSelectedImage(null)}>
-            <img src={selectedImage} className="w-full h-full object-contain" alt="Enlarged Note Image" />
-          </div>,
-          document.body,
-        )}
+      <ImageLightbox src={selectedImage} alt="Enlarged Note Image" onClose={() => setSelectedImage(null)} />
     </div>
   );
 }

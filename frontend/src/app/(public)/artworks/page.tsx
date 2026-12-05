@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Script from "next/script";
 import { getAllArtworks } from "@/lib/api/artwork";
-import AllArtworksClient from "@/components/public/artwork/AllArtworksClient";
+import MediaGalleryClient from "@/components/public/gallery/MediaGalleryClient";
 import { SITE_URL } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -36,7 +36,15 @@ export default async function ArtworksPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AllArtworksClient initialArtworks={artworks} />
+      <MediaGalleryClient
+        initialItems={artworks}
+        storageKey="artworks_view_mode"
+        emptyText="No artworks found."
+        footerText="Thank you for your interest in my art."
+        altFallback="Artwork"
+        lightboxAlt="Enlarged Artwork"
+        itemClassName="artwork-item"
+      />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Script from "next/script";
 import { getAllPhotos } from "@/lib/api/photo";
-import AllPhotosClient from "@/components/public/photo/AllPhotosClient";
+import MediaGalleryClient from "@/components/public/gallery/MediaGalleryClient";
 import { SITE_URL } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -36,7 +36,15 @@ export default async function PhotosPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <AllPhotosClient initialPhotos={photos} />
+      <MediaGalleryClient
+        initialItems={photos}
+        storageKey="photos_view_mode"
+        emptyText="coming soon..."
+        footerText="thank you"
+        altFallback="Photo"
+        lightboxAlt="Enlarged Photo"
+        itemClassName="photo-item"
+      />
     </>
   );
 }

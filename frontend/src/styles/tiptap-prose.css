@@ -1,0 +1,209 @@
+/* Shared Scoped Tiptap / Prose Content Styles (Single Source of Truth)
+ * Scoped strictly under .tiptap-prose so it never leaks into Admin .ProseMirror or plain .prose.
+ */
+
+.tiptap-prose div.callout {
+  position: relative !important;
+}
+
+.tiptap-prose div.callout p {
+  color: #a3a3a3 !important;
+}
+
+.dark .tiptap-prose div.callout p {
+  color: #737373 !important;
+}
+
+.tiptap-prose div.callout::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1.5em;
+  bottom: 1.5em;
+  width: 4px;
+  background: #d4d4d8;
+  border-radius: 2px;
+}
+
+.dark .tiptap-prose div.callout::before {
+  background: #404040;
+}
+
+/* Custom blockquote styling to match callout border */
+.tiptap-prose blockquote {
+  position: relative !important;
+  border-left: none !important;
+  padding-left: 1.5rem !important;
+}
+
+.tiptap-prose blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  bottom: 0.5em;
+  width: 4px;
+  background: #d4d4d8;
+  border-radius: 2px;
+}
+
+.dark .tiptap-prose blockquote::before {
+  background: #404040;
+}
+
+/* Paragraphs */
+.tiptap-prose p:empty::before {
+  content: "\00a0";
+  display: inline-block;
+}
+
+.tiptap-prose p {
+  color: #404040 !important;
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.dark .tiptap-prose p {
+  color: #a3a3a3 !important;
+}
+
+.tiptap-prose--compact p {
+  line-height: 24px;
+}
+
+/* Links (GitHub pill badges handled separately in globals.css) */
+.tiptap-prose a:not([data-github-formatted="true"]) {
+  font-weight: 400 !important;
+  color: #000000 !important;
+  text-decoration: underline !important;
+  text-decoration-color: #d4d4d8 !important;
+  text-underline-offset: 2px !important;
+  transition: all 0.2s ease-in-out;
+}
+
+.dark .tiptap-prose a:not([data-github-formatted="true"]) {
+  color: #e5e5e5 !important;
+  text-decoration-color: #3f3f46 !important;
+}
+
+.tiptap-prose a:not([data-github-formatted="true"]):hover {
+  text-decoration-color: #171717 !important;
+}
+
+.dark .tiptap-prose a:not([data-github-formatted="true"]):hover {
+  text-decoration-color: #e5e5e5 !important;
+}
+
+/* Images */
+.tiptap-prose img {
+  display: block;
+  margin: 1.5em auto;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Headings */
+.tiptap-prose--compact h2,
+.tiptap-prose--compact h3 {
+  position: relative;
+  font-weight: normal;
+}
+
+.tiptap-prose--article h2 {
+  position: relative;
+  font-weight: normal;
+  font-size: 24px;
+  margin-bottom: 0.5em !important;
+}
+
+.tiptap-prose--article h3 {
+  position: relative;
+  font-weight: normal;
+  font-size: 20px;
+  margin-bottom: 0.4em !important;
+}
+
+.tiptap-prose h2::before,
+.tiptap-prose h3::before {
+  content: "#";
+  position: absolute;
+  left: -1em;
+  opacity: 0;
+  color: #a3a3a3;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.tiptap-prose h2:hover::before,
+.tiptap-prose h3:hover::before {
+  opacity: 1;
+}
+
+.tiptap-prose--tight-heading-gap h2 + p,
+.tiptap-prose--tight-heading-gap h3 + p {
+  margin-top: 0px !important;
+}
+
+/* Lists */
+.tiptap-prose--compact ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-bottom: 1em;
+}
+
+.tiptap-prose--compact ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-bottom: 1em;
+}
+
+.tiptap-prose--compact li {
+  margin-bottom: 0.5em;
+}
+
+.tiptap-prose--article ul {
+  list-style-type: disc;
+  padding-left: 1.5em;
+  margin-top: 0.5em !important;
+  margin-bottom: 0.5em !important;
+}
+
+.tiptap-prose--article ol {
+  list-style-type: decimal;
+  padding-left: 1.5em;
+  margin-top: 0.5em !important;
+  margin-bottom: 0.5em !important;
+}
+
+.tiptap-prose--article li {
+  margin-top: 0.25em !important;
+  margin-bottom: 0.25em !important;
+}
+
+.tiptap-prose--article li p {
+  margin-top: 0px !important;
+  margin-bottom: 0px !important;
+}
+
+/* Inline code */
+.tiptap-prose code::before,
+.tiptap-prose code::after {
+  content: none !important;
+}
+
+.tiptap-prose code:not(pre code) {
+  background-color: #f4f4f5;
+  color: #18181b;
+  border: 1px solid #e4e4e7;
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.875em;
+  font-weight: 500;
+  word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.dark .tiptap-prose code:not(pre code) {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #e5e5e5;
+  border-color: rgba(255, 255, 255, 0.12);
+}

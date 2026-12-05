@@ -8,51 +8,7 @@ import { Icon } from "@iconify-icon/react";
 // import LeaveMark from "./LeaveMark";
 import LiveStatus from "./LiveStatus";
 import HomeQuote from "./HomeQuote";
-import { formatGithubLinks } from "@/lib/github-link-formatter";
-
-// Memoized component to prevent dangerouslySetInnerHTML overwrite on every re-render
-// (Hero re-renders every 500ms from cursorVisible blink, which would wipe hljs highlights)
-// Dynamically loads highlight.js (~900 KB) ONLY if <pre><code> blocks actually exist in Hero
-const HeroDescriptionContent = React.memo(({ html }: { html: string }) => {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const t = setTimeout(async () => {
-      if (cancelled || !ref.current) return;
-
-      formatGithubLinks(ref.current);
-
-      const blocks = ref.current.querySelectorAll("pre code");
-      if (blocks.length === 0) return;
-
-      const [{ default: hljs }] = await Promise.all([
-        import("highlight.js"),
-        import("highlight.js/styles/night-owl.css"),
-      ]);
-      if (cancelled) return;
-
-      blocks.forEach((block) => {
-        block.removeAttribute("data-highlighted");
-        hljs.highlightElement(block as HTMLElement);
-      });
-    }, 10);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-  }, [html]);
-
-  return (
-    <div
-      ref={ref}
-      suppressHydrationWarning={true}
-      className="prose prose-neutral dark:prose-invert prose-sm md:prose-base max-w-none text-left prose-headings:font-black prose-headings:text-black dark:prose-headings:text-white prose-img:rounded-lg [&_div.callout]:flex [&_div.callout]:my-4 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:dark:border-neutral-700 [&_div.callout]:relative [&_div.callout]:pl-4 [&_div.callout]:py-1 [&_div.callout]:text-xs [&_div.callout]:md:text-sm [&_div.callout]:text-neutral-400 [&_div.callout]:dark:text-neutral-500 [&_div.callout]:not-italic"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
-  );
-});
-HeroDescriptionContent.displayName = "HeroDescriptionContent";
+import RichTextContent from "@/components/public/RichTextContent";
 
 type Decoration = {
   src: string;
@@ -527,60 +483,6 @@ export default function Hero({
     return null;
   }
 
-  const proseStyles = `
-    div.callout {
-      position: relative !important;
-    }
-    .prose div.callout p { color: #a3a3a3 !important; }
-    .dark .prose div.callout p { color: #737373 !important; }
-    div.callout::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top:1.5em;
-      bottom: 1.5em;
-      width: 4px;
-      background: #d4d4d8;
-      border-radius: 2px;
-    }
-    .dark div.callout::before {
-      background: #404040;
-    }
-    /* Custom blockquote styling to match callout border */
-    .prose blockquote {
-      position: relative !important;
-      border-left: none !important;
-      padding-left: 1.5rem !important;
-    }
-    .prose blockquote::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0.5em;
-      bottom: 0.5em;
-      width: 4px;
-      background: #d4d4d8;
-      border-radius: 2px;
-    }
-    .dark .prose blockquote::before {
-      background: #404040;
-    }
-    .prose p:empty::before { content: "\\00a0"; display: inline-block; }
-    .prose p { color: #404040  !important; font-size: 16px; line-height: 24px }
-    .dark .prose p { color: #a3a3a3  !important; }
-    .prose a { font-weight: 400 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-    .dark .prose a { color: #e5e5e5 !important; text-decoration-color: #3f3f46 !important; }
-    .prose a:hover { text-decoration-color: #171717 !important; }
-    .dark .prose a:hover { text-decoration-color: #e5e5e5 !important; }
-    .prose img { display: block; margin: 1.5em auto; max-width: 100%; height: auto; }
-    .prose h2, .prose h3 { position: relative; font-weight:normal; }
-    .prose h2::before, .prose h3::before { content: "#"; position: absolute; left: -1em; opacity: 0; color: #a3a3a3; transition: opacity 0.2s ease-in-out; }
-    .prose h2:hover::before, .prose h3:hover::before { opacity: 1; }
-    .prose ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
-    .prose ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
-    .prose li { margin-bottom: 0.5em; }
-  `;
-
   if (!hasPhoto) {
     return (
       <section
@@ -602,9 +504,8 @@ export default function Hero({
           </div>
 
           <div>
-            <style>{proseStyles}</style>
             <div className="hero-stagger-item">
-              <HeroDescriptionContent html={profile.about.about_description} />
+              <RichTextContent html={profile.about.about_description} variant="compact" enableCodeHighlight />
             </div>
           </div>
 
@@ -666,8 +567,7 @@ export default function Hero({
           </div>
 
           <div className="hero-content">
-            <style>{proseStyles}</style>
-            <HeroDescriptionContent html={profile.about.about_description} />
+            <RichTextContent html={profile.about.about_description} variant="compact" enableCodeHighlight />
           </div>
 
           <div className="hero-content flex flex-wrap gap-2 font-medium text-xs">

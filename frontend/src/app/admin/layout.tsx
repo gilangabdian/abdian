@@ -35,7 +35,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className={`${inter.variable} ${dmSerif.variable} ${playfair.variable} flex flex-col min-h-full bg-gray-50 text-black w-full`}>
+    <div className={`admin-theme ${inter.variable} ${dmSerif.variable} ${playfair.variable} flex flex-col min-h-full bg-gray-50 text-black w-full`}>
       <AdminLayoutWrapper>
         {children}
       </AdminLayoutWrapper>

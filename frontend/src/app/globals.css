@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/tiptap-prose.css";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -12,11 +13,19 @@
   --color-dark-hover: #2d2d2d;
 }
 
+html {
+  background-color: #ffffff;
+}
+html.dark {
+  background-color: #000000;
+  color-scheme: dark;
+}
 body {
   @apply bg-white text-black;
 }
-body:has(.public-theme) {
-  @apply dark:bg-dark-bg dark:text-dark-text;
+html.dark body:not(:has(.admin-theme)) {
+  background-color: var(--color-dark-bg);
+  color: var(--color-dark-text);
 }
 
 /* Custom Selection Color */
