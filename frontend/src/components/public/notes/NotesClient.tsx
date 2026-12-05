@@ -1,10 +1,13 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import NProgress from "nprogress";
 import { Blog } from "@/types";
 import ImageLightbox from "@/components/global/ImageLightbox";
 import RichTextContent from "@/components/public/RichTextContent";
+import { formatDateParts } from "@/lib/date-format";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface NotesClientProps {
   initialNotes: Blog[];
@@ -15,11 +18,14 @@ export default function NotesClient({ initialNotes }: NotesClientProps) {
   const [currentLang, setCurrentLang] = useState("id");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const savedLang = localStorage.getItem("blogLang");
-    if (savedLang) {
+    if (savedLang && savedLang !== currentLang) {
       setCurrentLang(savedLang);
     }
+  }, []);
+
+  useEffect(() => {
     NProgress.done();
   }, []);
 
@@ -34,13 +40,7 @@ export default function NotesClient({ initialNotes }: NotesClientProps) {
     document.cookie = `blogLang=${newLang}; path=/; max-age=31536000; SameSite=Lax`;
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const month = date.toLocaleString("en-US", { month: "short" });
-    const day = date.getDate();
-    const year = date.getFullYear();
-    return { day, month, year };
-  };
+  const formatDate = (dateString: string) => formatDateParts(dateString);
 
   return (
     <div className="pt-24 md:pt-40 pb-16 min-h-screen flex flex-col items-center">

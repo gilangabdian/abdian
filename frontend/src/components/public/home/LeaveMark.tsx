@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { getVisitorMarkCount, leaveVisitorMark } from "@/lib/api/visitor";
-import { Heart } from "lucide-react";
+import { Icon } from "@iconify-icon/react";
 
 const Tooltip = ({ id, onRemove }: { id: number; onRemove: (id: number) => void }) => {
   const [isLeaving, setIsLeaving] = useState(false);
@@ -151,10 +151,10 @@ export default function LeaveMark() {
             isNumberVisible ? "max-h-5 opacity-100 pt-0.5" : "max-h-0 opacity-0 pt-0"
           }`}>
           <div className="h-5 flex items-center justify-center gap-1.5">
-            <Heart
+            <Icon
+              icon="mdi:heart"
               className="w-3.5 h-3.5 transition-colors duration-300"
               style={{ color: heartColor }}
-              fill="currentColor"
             />
             <span ref={countRef} className="text-sm font-bold block">
               {markCount !== null ? markCount : "..."}

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { marked } from "marked";
 import { Icon } from "@iconify-icon/react";
 import { Certificate } from "@/types";
+import { formatMonthYear } from "@/lib/date-format";
 
 interface FeaturedCertificateProps {
   certificates: Certificate[];
@@ -21,11 +22,7 @@ const formatLabel = (value?: string) => {
   return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 };
 
-const formatDate = (dateStr?: string) => {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-};
+const formatDate = (dateStr?: string) => formatMonthYear(dateStr);
 
 export default function FeaturedCertificate({ certificates = [] }: FeaturedCertificateProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);

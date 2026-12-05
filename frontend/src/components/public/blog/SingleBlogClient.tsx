@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import NProgress from "nprogress";
 import { Blog } from "@/types";
+import { formatFullDate } from "@/lib/date-format";
 import TableOfContents from "@/components/global/TableOfContents";
 import CdBackLink from "@/components/global/CdBackLink";
 import ImageLightbox from "@/components/global/ImageLightbox";
@@ -65,13 +66,7 @@ export default function SingleBlogClient({ initialBlog, initialLang }: SingleBlo
             </h1>
 
             <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-500 dark:text-neutral-500">
-              <span>
-                {new Date(blog.created_at).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-              </span>
+              <span>{formatFullDate(blog.created_at)}</span>
               <span>•</span>
               <span>{blog.read_time} min</span>
             </div>

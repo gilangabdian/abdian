@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { marked } from "marked";
 import { Icon } from "@iconify-icon/react";
 import { Certificate } from "@/types";
+import { formatMonthYear } from "@/lib/date-format";
 
 interface AllCertificatesClientProps {
   initialCertificates: Certificate[];
@@ -25,11 +26,7 @@ export default function AllCertificatesClient({ initialCertificates }: AllCertif
   };
 
   // Helper: Format date to "Jan 2025"
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return "";
-    const d = new Date(dateStr);
-    return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  };
+  const formatDate = (dateStr?: string) => formatMonthYear(dateStr);
 
   const renderMarkdown = (text?: string) => {
     if (!text) return "";

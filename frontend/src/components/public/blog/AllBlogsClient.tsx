@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useMemo } from "react";
 import Link from "next/link";
 import NProgress from "nprogress";
 import { Icon } from "@iconify-icon/react";
 import { Blog } from "@/types";
+import { formatShortMonthDay, getDateYear } from "@/lib/date-format";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface AllBlogsClientProps {
   initialBlogs: Blog[];
@@ -14,11 +17,14 @@ export default function AllBlogsClient({ initialBlogs }: AllBlogsClientProps) {
   const [blogs] = useState<Blog[]>(initialBlogs);
   const [currentLang, setCurrentLang] = useState("id");
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const savedLang = localStorage.getItem("blogLang");
-    if (savedLang) {
+    if (savedLang && savedLang !== currentLang) {
       setCurrentLang(savedLang);
     }
+  }, []);
+
+  useEffect(() => {
     NProgress.done();
   }, []);
 
@@ -32,7 +38,7 @@ export default function AllBlogsClient({ initialBlogs }: AllBlogsClientProps) {
   const groupedBlogs = useMemo(() => {
     const groups: Record<number, Blog[]> = {};
     blogs.forEach((blog) => {
-      const year = new Date(blog.created_at).getFullYear();
+      const year = getDateYear(blog.created_at);
       if (!groups[year]) groups[year] = [];
       groups[year].push(blog);
     });
@@ -82,12 +88,7 @@ export default function AllBlogsClient({ initialBlogs }: AllBlogsClientProps) {
     }
   }, [footerStagger]);
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const month = date.toLocaleString("en-US", { month: "short" });
-    const day = date.getDate();
-    return `${month} ${day}`;
-  };
+  const formatDate = (dateString: string) => formatShortMonthDay(dateString);
 
   return (
     <section className="flex-grow flex justify-center px-6 font-sans text-black dark:text-white -mt-8 md:-mt-2 pt-16 md:pt-24 pb-8 md:pb-12">

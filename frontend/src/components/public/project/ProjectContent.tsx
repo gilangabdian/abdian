@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { Icon } from '@iconify-icon/react';
 import { Project } from '@/types';
 import { formatGithubLinks } from '@/lib/github-link-formatter';
+import { formatMonthYear } from '@/lib/date-format';
 
 interface ProjectContentProps {
   project: Project;
@@ -23,11 +24,7 @@ export default function ProjectContent({ project }: ProjectContentProps) {
     return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
-  const formatDate = (dateStr?: string) => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-  };
+  const formatDate = (dateStr?: string) => formatMonthYear(dateStr);
 
   const renderMedia = () => {
     // 1. Video priority
