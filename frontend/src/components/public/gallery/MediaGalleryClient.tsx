@@ -6,6 +6,8 @@ import gsap from "gsap";
 import GalleryViewControls from "./GalleryViewControls";
 import ImageLightbox from "@/components/global/ImageLightbox";
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export interface GalleryMediaItem {
   id: string | number;
   image_url: string;
@@ -15,6 +17,7 @@ export interface GalleryMediaItem {
 interface MediaGalleryClientProps {
   initialItems: GalleryMediaItem[];
   storageKey: string;
+  emptyTitle: string;
   emptyText: string;
   footerText: string;
   altFallback: string;
@@ -25,6 +28,7 @@ interface MediaGalleryClientProps {
 export default function MediaGalleryClient({
   initialItems,
   storageKey,
+  emptyTitle,
   emptyText,
   footerText,
   altFallback,
@@ -36,7 +40,7 @@ export default function MediaGalleryClient({
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
   // Restore saved view mode before paint (avoids SSR hydration mismatch & visual flicker)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved !== null) {
@@ -85,12 +89,27 @@ export default function MediaGalleryClient({
     }
   }, [items.length, itemClassName]);
 
-  return (
-    <div className="pt-20 md:pt-32 pb-16 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 pb-4 md:px-16 lg:px-7">
-        {items.length === 0 && <div className="text-center font-sans text-neutral-500 py-12">{emptyText}</div>}
+  if (items.length === 0) {
+    return (
+      <section className="flex-grow flex justify-center px-6 w-full font-sans text-black dark:text-white -mt-8 md:-mt-2 pt-16 md:pt-24 pb-8 md:pb-12">
+        <div className="w-full max-w-[560px] flex flex-col mx-auto mt-4 md:mt-10 text-left">
+          <div className="mb-6 md:mb-10">
+            <h1 className="text-[24px] font-normal leading-snug tracking-tight text-black dark:text-white">
+              {emptyTitle}
+            </h1>
+          </div>
+          <p className="text-[16px] leading-[24px] font-normal text-[#404040] dark:text-[#a3a3a3]">
+            {emptyText}
+          </p>
+        </div>
+      </section>
+    );
+  }
 
-        {items.length > 0 && <GalleryViewControls isSquareGrid={isSquareGrid} onToggle={handleToggleView} />}
+  return (
+    <div className="pt-20 md:pt-32 pb-16 flex-grow">
+      <div className="max-w-7xl mx-auto px-4 pb-4 md:px-16 lg:px-7">
+        <GalleryViewControls isSquareGrid={isSquareGrid} onToggle={handleToggleView} />
       </div>
 
       <div className={`max-w-7xl mx-auto ${isSquareGrid ? "px-4 md:px-8 lg:px-8" : "px-8 md:px-16 lg:px-16"}`}>

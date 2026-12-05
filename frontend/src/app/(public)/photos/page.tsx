@@ -39,7 +39,8 @@ export default async function PhotosPage() {
       <MediaGalleryClient
         initialItems={photos}
         storageKey="photos_view_mode"
-        emptyText="coming soon..."
+        emptyTitle="Photos"
+        emptyText="may appear soon..."
         footerText="thank you"
         altFallback="Photo"
         lightboxAlt="Enlarged Photo"

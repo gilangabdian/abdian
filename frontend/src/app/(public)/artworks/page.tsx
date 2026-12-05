@@ -39,7 +39,8 @@ export default async function ArtworksPage() {
       <MediaGalleryClient
         initialItems={artworks}
         storageKey="artworks_view_mode"
-        emptyText="No artworks found."
+        emptyTitle="Artworks"
+        emptyText="may appear soon..."
         footerText="Thank you for your interest in my art."
         altFallback="Artwork"
         lightboxAlt="Enlarged Artwork"

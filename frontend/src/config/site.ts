@@ -5,7 +5,7 @@ export const SITE_URL = (
 export const siteConfig = {
   name: "Gilang Abdian",
   url: SITE_URL,
-  ogImage: `${SITE_URL}/hide-tokyo-ghoul.png`,
+  ogImage: `${SITE_URL}/me.jpg`,
   icon: `${SITE_URL}/icon.svg`,
   description:
     "Hello, World!. Gilang Abdian is a software engineer who likes to experiment and contribute to open-source projects",
