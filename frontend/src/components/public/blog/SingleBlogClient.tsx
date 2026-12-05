@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import NProgress from "nprogress";
-import hljs from "highlight.js";
-import "highlight.js/styles/night-owl.css";
 import { Blog } from "@/types";
 import TableOfContents from "@/components/global/TableOfContents";
+import CdBackLink from "@/components/global/CdBackLink";
 import { injectHeadingIds } from "@/lib/heading-utils";
 import { formatInlineCode } from "@/lib/inline-code-utils";
 import { formatGithubLinks } from "@/lib/github-link-formatter";
@@ -53,20 +51,30 @@ const BlogContent = React.memo(
         (el as HTMLElement).style.setProperty("--stagger", String(index + 1));
       });
 
-      // Highlight code blocks
-      const t = setTimeout(() => {
-        if (contentRef.current) {
-          const codeBlocks = contentRef.current.querySelectorAll("pre code");
-          codeBlocks.forEach((block) => {
-            block.removeAttribute("data-highlighted");
-            hljs.highlightElement(block as HTMLElement);
-          });
-        }
+      // Highlight code blocks (dynamically loads highlight.js only when code blocks exist)
+      let cancelled = false;
+      const t = setTimeout(async () => {
+        if (cancelled || !contentRef.current) return;
+        const codeBlocks = contentRef.current.querySelectorAll("pre code");
+        if (codeBlocks.length === 0) return;
+
+        const [{ default: hljs }] = await Promise.all([
+          import("highlight.js"),
+          import("highlight.js/styles/night-owl.css"),
+        ]);
+        if (cancelled) return;
+
+        codeBlocks.forEach((block) => {
+          block.removeAttribute("data-highlighted");
+          hljs.highlightElement(block as HTMLElement);
+        });
       }, 10);
 
       // Image click handler
       const images = contentRef.current.querySelectorAll("img");
       const handleImageClick = (e: Event) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('a[data-github-formatted="true"]')) return;
         onImageClick((e.target as HTMLImageElement).src);
       };
       images.forEach((img) => {
@@ -74,6 +82,7 @@ const BlogContent = React.memo(
       });
 
       return () => {
+        cancelled = true;
         clearTimeout(t);
         images.forEach((img) => {
           img.removeEventListener("click", handleImageClick);
@@ -108,9 +117,8 @@ export default function SingleBlogClient({ initialBlog, initialLang }: SingleBlo
     NProgress.done();
   }, []);
 
-  // Sync language preference from localStorage (set by AllBlogsClient toggle)
-  // Overrides the server-provided initialLang with the actual user preference
-  useEffect(() => {
+  // Sync language preference from localStorage before paint (set by AllBlogsClient toggle)
+  useLayoutEffect(() => {
     const savedLang = localStorage.getItem("blogLang");
     if (savedLang) {
       setCurrentLang(savedLang);
@@ -292,14 +300,7 @@ export default function SingleBlogClient({ initialBlog, initialLang }: SingleBlo
           />
 
           {/* Back Button at bottom */}
-          <Link
-            href="/blogs"
-            className="group cursor-pointer mt-16 font-medium text-neutral-500 flex items-center gap-2 w-fit">
-            <span className="font-mono">{">"}</span>
-            <span className="border-b border-neutral-300 dark:border-neutral-700 group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white transition-all pb-[1px]">
-              cd . .
-            </span>
-          </Link>
+          <CdBackLink href="/blogs" className="mt-16" />
         </article>
       </div>
 

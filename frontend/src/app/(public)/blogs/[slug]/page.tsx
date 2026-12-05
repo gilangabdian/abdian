@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import Script from "next/script";
-import { cookies } from "next/headers";
-import { getBlogBySlug } from "@/lib/api/blog";
+import { getAllBlogs, getBlogBySlug } from "@/lib/api/blog";
 import { notFound } from "next/navigation";
 import SingleBlogClient from "@/components/public/blog/SingleBlogClient";
 import { SITE_URL, siteConfig } from "@/config/site";
@@ -52,9 +51,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// export async function generateStaticParams() {
-//   return [{ slug: '1' }];
-// }
+export async function generateStaticParams() {
+  try {
+    const blogs = await getAllBlogs();
+    return blogs
+      .filter((blog) => Boolean(blog.slug))
+      .map((blog) => ({ slug: blog.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export default async function SingleBlogPage({ params }: Props) {
   const { slug } = await params;
@@ -64,8 +70,7 @@ export default async function SingleBlogPage({ params }: Props) {
     notFound();
   }
 
-  const cookieStore = await cookies();
-  const initialLang = cookieStore.get("blogLang")?.value || "id";
+  const initialLang = "id";
 
   const seoTitle = blog.title_en || blog.title;
   const seoContent = blog.content_en || blog.content;

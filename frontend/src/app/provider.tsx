@@ -6,6 +6,26 @@ import { initConsoleFeatures } from "@/utils/consoleManager";
 import NextTopLoader from "nextjs-toploader";
 import NProgress from "nprogress";
 
+// Suppress known React 19 dev-only false positive caused by next-themes v0.4.x
+// rendering its anti-FOUC inline <script> inside ThemeProvider.
+if (
+  typeof window !== "undefined" &&
+  process.env.NODE_ENV === "development" &&
+  !(window as Window & { __nextThemesScriptWarningPatched?: boolean }).__nextThemesScriptWarningPatched
+) {
+  (window as Window & { __nextThemesScriptWarningPatched?: boolean }).__nextThemesScriptWarningPatched = true;
+  const originalConsoleError = console.error;
+  console.error = (...args: unknown[]) => {
+    if (
+      typeof args[0] === "string" &&
+      args[0].includes("Encountered a script tag while rendering React component")
+    ) {
+      return;
+    }
+    originalConsoleError.apply(console, args);
+  };
+}
+
 function InitialProgress() {
   React.useEffect(() => {
     // Ensure spinner is disabled before starting on initial load (hard refresh)
