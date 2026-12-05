@@ -8,6 +8,7 @@ import { Icon } from "@iconify-icon/react";
 // import LeaveMark from "./LeaveMark";
 import LiveStatus from "./LiveStatus";
 import HomeQuote from "./HomeQuote";
+import { formatGithubLinks } from "@/lib/github-link-formatter";
 
 // Memoized component to prevent dangerouslySetInnerHTML overwrite on every re-render
 // (Hero re-renders every 500ms from cursorVisible blink, which would wipe hljs highlights)
@@ -19,6 +20,9 @@ const HeroDescriptionContent = React.memo(({ html }: { html: string }) => {
     let cancelled = false;
     const t = setTimeout(async () => {
       if (cancelled || !ref.current) return;
+
+      formatGithubLinks(ref.current);
+
       const blocks = ref.current.querySelectorAll("pre code");
       if (blocks.length === 0) return;
 

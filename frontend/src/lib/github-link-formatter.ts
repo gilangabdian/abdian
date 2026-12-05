@@ -3,6 +3,8 @@ export function formatGithubLinks(container: HTMLElement) {
 
   const links = container.querySelectorAll("a");
   links.forEach((link) => {
+    if (link.dataset.githubFormatted === "true") return;
+
     try {
       const url = new URL(link.href);
       if (url.hostname === "github.com") {
@@ -12,7 +14,7 @@ export function formatGithubLinks(container: HTMLElement) {
         const isRepo = pathSegments.length === 2;
         const hasCustomIcon = url.hash && url.hash.startsWith("#icon-");
 
-        // We want to handle github.com/username (Profile) 
+        // We want to handle github.com/username (Profile)
         // OR github.com/username/repo only if it has a custom icon requested
         if (isProfile || ((isProfile || isRepo) && hasCustomIcon)) {
           const username = pathSegments[0];
@@ -40,21 +42,20 @@ export function formatGithubLinks(container: HTMLElement) {
             isCustomIcon = true;
           }
 
-          // Modify classes to look like a pill badge
-          link.className =
-            "inline-flex items-center gap-2 pr-3 py-0 pl-0 rounded-full bg-neutral-200 dark:bg-neutral-900 text-sm !font-semibold !text-neutral-500 dark:!text-neutral-500 !no-underline hover:bg-neutral-300 dark:hover:bg-neutral-800 transition-colors mx-1 align-middle whitespace-nowrap overflow-hidden";
+          // Styling is centralized in globals.css via [data-github-formatted="true"] (DRY)
+          link.dataset.githubFormatted = "true";
+          link.className = "";
 
           link.innerHTML = `
             <img
               src="${avatarUrl}"
               alt="${linkText}"
+              data-github-custom-icon="${isCustomIcon ? "true" : "false"}"
               referrerpolicy="no-referrer"
               crossorigin="anonymous"
               loading="lazy"
-              class="w-6 h-6 m-0 !my-0 ${isCustomIcon ? "rounded-md p-[2px]" : "rounded-full"}"
-              style="display: block; ${isCustomIcon ? "object-fit: contain;" : ""}"
             />
-            <span class="leading-none mb-[2px]">${linkText}</span>
+            <span>${linkText}</span>
           `;
 
           // Remove the hash from the actual href so the browser doesn't try to scroll to a non-existent element when clicked

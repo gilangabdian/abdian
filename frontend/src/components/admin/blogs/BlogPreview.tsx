@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import hljs from "highlight.js";
 import "highlight.js/styles/night-owl.css";
 import { formatGithubLinks } from "@/lib/github-link-formatter";
@@ -32,13 +32,15 @@ export default function BlogPreview({
   const rawDisplayContent = activeTab === "id" ? content : content_en;
   const displayContent = formatInlineCode(rawDisplayContent);
 
-  useEffect(() => {
-    const container = document.querySelector(".prose") as HTMLElement;
-    if (container) {
-      formatGithubLinks(container);
-    }
+  const previewContentRef = useRef<HTMLDivElement>(null);
 
-    const codeBlocks = document.querySelectorAll(".prose pre code");
+  useEffect(() => {
+    const container = previewContentRef.current;
+    if (!container) return;
+
+    formatGithubLinks(container);
+
+    const codeBlocks = container.querySelectorAll("pre code");
     codeBlocks.forEach((block) => {
       block.removeAttribute("data-highlighted");
       hljs.highlightElement(block as HTMLElement);
@@ -92,9 +94,12 @@ export default function BlogPreview({
           text-decoration-color: inherit !important;
         }
         .prose p:empty::before { content: "\\00a0"; display: inline-block; }
-        .prose p { color: #52525b !important; }
-        .prose a { font-weight: 600 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
+        .prose p { color: #404040 !important; font-size: 16px; line-height: 28px; }
+        .dark .prose p { color: #a3a3a3 !important; }
+        .prose a { font-weight: 400 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
+        .dark .prose a { color: #e5e5e5 !important; text-decoration-color: #3f3f46 !important; }
         .prose a:hover { text-decoration-color: #171717 !important; }
+        .dark .prose a:hover { text-decoration-color: #e5e5e5 !important; }
         .prose img { display: block; margin: 1.5em auto; max-width: 100%; height: auto; cursor: pointer; }
         .prose h2, .prose h3 { position: relative; }
         .prose h2::before, .prose h3::before { content: "#"; position: absolute; left: -1em; opacity: 0; color: #a3a3a3; transition: opacity 0.2s ease-in-out; }
@@ -117,6 +122,11 @@ export default function BlogPreview({
           word-break: break-word;
           font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         }
+        .dark .prose code:not(pre code) {
+          background-color: #27272a;
+          color: #f4f4f5;
+          border-color: #3f3f46;
+        }
       `}</style>
       <div className="flex gap-4 border-b-4 border-black pb-2 mb-4">
         <button
@@ -137,9 +147,9 @@ export default function BlogPreview({
         </button>
       </div>
 
-      <article className="relative mt-8">
+      <article className="relative mt-8 bg-white dark:bg-black text-black dark:text-white p-6 md:p-10 rounded-lg border border-black/10 dark:border-white/10 transition-colors">
         <header className="mb-12">
-          <h1 className="text-3xl md:text-5xl font-medium leading-tight mb-4 text-black">{displayTitle}</h1>
+          <h1 className="text-3xl md:text-5xl font-medium leading-tight mb-4 text-black dark:text-white">{displayTitle}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-neutral-500">
             <span>
               {new Date().toLocaleDateString("en-US", {
@@ -154,7 +164,8 @@ export default function BlogPreview({
         </header>
 
         <div
-          className="prose prose-neutral prose-lg max-w-none prose-headings:font-black prose-headings:text-black prose-a:text-neutral-600 hover:prose-a:text-black prose-a:transition-colors prose-img:rounded-lg prose-img:mx-auto [&_div.callout]:flex [&_div.callout]:my-6 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:dark:border-neutral-700 [&_div.callout]:relative [&_div.callout]:pl-6 [&_div.callout]:py-1 [&_div.callout]:text-sm [&_div.callout]:md:text-base [&_div.callout]:text-neutral-400 [&_div.callout]:dark:text-neutral-500 [&_div.callout]:not-italic"
+          ref={previewContentRef}
+          className="prose prose-neutral dark:prose-invert prose-lg max-w-none prose-headings:font-black prose-headings:text-black dark:prose-headings:text-white prose-img:rounded-lg prose-img:mx-auto [&_div.callout]:flex [&_div.callout]:my-6 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:dark:border-neutral-700 [&_div.callout]:relative [&_div.callout]:pl-6 [&_div.callout]:py-1 [&_div.callout]:text-sm [&_div.callout]:md:text-base [&_div.callout]:text-neutral-400 [&_div.callout]:dark:text-neutral-500 [&_div.callout]:not-italic"
           dangerouslySetInnerHTML={{ __html: displayContent }}
         />
       </article>

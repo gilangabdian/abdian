@@ -6,6 +6,7 @@ import NProgress from "nprogress";
 import hljs from "highlight.js";
 import "highlight.js/styles/night-owl.css";
 import { Blog } from "@/types";
+import { formatGithubLinks } from "@/lib/github-link-formatter";
 
 interface NotesClientProps {
   initialNotes: Blog[];
@@ -26,6 +27,8 @@ const NoteContent = React.memo(({ content, onImageClick }: NoteContentProps) => 
 
     const t = setTimeout(() => {
       if (contentRef.current) {
+        formatGithubLinks(contentRef.current);
+
         const codeBlocks = contentRef.current.querySelectorAll("pre code");
         codeBlocks.forEach((block) => {
           block.removeAttribute("data-highlighted");
@@ -39,6 +42,7 @@ const NoteContent = React.memo(({ content, onImageClick }: NoteContentProps) => 
 
   const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
+    if (target.closest('a[data-github-formatted="true"]')) return;
     if (target.tagName === "IMG") {
       const src = (target as HTMLImageElement).src;
       if (src) onImageClick(src);
