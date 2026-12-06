@@ -71,11 +71,12 @@ class BlogController extends Controller
 
         $blog = Blog::create($data);
 
-        RevalidationService::tag('blogs');
+        $revalidated = RevalidationService::tag('blogs');
 
         return response()->json([
             'message' => 'Blog created successfully',
-            'data' => $blog
+            'data' => $blog,
+            'revalidated' => $revalidated,
         ], 201);
     }
 
@@ -90,11 +91,12 @@ class BlogController extends Controller
         
         $blog->update($data);
 
-        RevalidationService::tag('blogs');
+        $revalidated = RevalidationService::tag('blogs');
 
         return response()->json([
             'message' => 'Blog updated successfully',
-            'data' => $blog
+            'data' => $blog,
+            'revalidated' => $revalidated,
         ]);
     }
 
@@ -103,10 +105,11 @@ class BlogController extends Controller
         $blog = Blog::findOrFail($id);
         $blog->delete();
 
-        RevalidationService::tag('blogs');
+        $revalidated = RevalidationService::tag('blogs');
 
         return response()->json([
-            'message' => 'Blog deleted successfully'
+            'message' => 'Blog deleted successfully',
+            'revalidated' => $revalidated,
         ]);
     }
 
@@ -116,11 +119,12 @@ class BlogController extends Controller
         $blog->is_published = !$blog->is_published;
         $blog->save();
 
-        RevalidationService::tag('blogs');
+        $revalidated = RevalidationService::tag('blogs');
 
         return response()->json([
             'message' => $blog->is_published ? 'Blog berhasil dipublish' : 'Blog berhasil dijadikan draft',
-            'data' => $blog
+            'data' => $blog,
+            'revalidated' => $revalidated,
         ]);
     }
 
@@ -133,10 +137,11 @@ class BlogController extends Controller
 
         Blog::whereIn('id', $request->ids)->delete();
 
-        RevalidationService::tag('blogs');
+        $revalidated = RevalidationService::tag('blogs');
 
         return response()->json([
-            'message' => 'Blogs deleted successfully'
+            'message' => 'Blogs deleted successfully',
+            'revalidated' => $revalidated,
         ]);
     }
 
@@ -165,6 +170,6 @@ class BlogController extends Controller
         if (str_starts_with($path, 'http')) {
             return $path;
         }
-        return url(Storage::url($path));
+        return Storage::disk('public')->url($path);
     }
 }

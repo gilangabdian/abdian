@@ -10,7 +10,34 @@ use Illuminate\Support\Str;
 trait ImageUploadTrait
 {
     /**
-     * Upload an image to the appropriate disk (Cloudinary with WebP or Local)
+     * Intelligently resolve the active media storage disk by environment:
+     * - `local` and `testing` environments ALWAYS use Laravel's local `public` storage,
+     *   preventing local dev or cloned production DB rows from ever mutating production Cloudinary.
+     * - `production` (and other non-local environments) automatically use Cloudinary
+     *   whenever `FILESYSTEM_DISK=cloudinary` or `CLOUDINARY_URL` is configured.
+     */
+    protected function resolveStorageDisk(?string $overrideDisk = null): string
+    {
+        if ($overrideDisk !== null) {
+            return $overrideDisk;
+        }
+
+        if (app()->environment(['local', 'testing'])) {
+            return 'public';
+        }
+
+        $configuredDisk = config('filesystems.default', 'public');
+        $hasCloudinaryUrl = !empty(config('cloudinary.cloud_url'));
+
+        if ($configuredDisk === 'cloudinary' || $hasCloudinaryUrl) {
+            return 'cloudinary';
+        }
+
+        return 'public';
+    }
+
+    /**
+     * Upload an image to the appropriate disk (Local Laravel `public` in local/testing, Cloudinary in production)
      *
      * @param UploadedFile $file The image file to upload
      * @param string $folder The folder name (e.g., 'projects', 'artworks')
@@ -20,37 +47,61 @@ trait ImageUploadTrait
      */
     protected function handleFileUpload(UploadedFile $file, string $folder, ?string $oldPath = null, string $resourceType = 'image'): string
     {
-        $disk = config('filesystems.default', 'public');
+        $disk = $this->resolveStorageDisk();
 
-        // Delete old file if it exists
+        // Delete old file if it exists (strictly respecting environment-aware disk!)
         if ($oldPath) {
             $this->deleteFile($oldPath, $disk);
         }
 
         if ($disk === 'cloudinary') {
-            // Upload to Cloudinary using their API for better control over transformations
-            $cloudinary = new Cloudinary(config('cloudinary.cloud_url'));
-            
-            $result = $cloudinary->uploadApi()->upload($file->getRealPath(), [
-                'folder' => $folder,
-                'resource_type' => $resourceType,
-                'access_mode' => 'public',
-                'overwrite' => true,
-            ]);
+            $cloudUrl = config('cloudinary.cloud_url');
+            if ($cloudUrl) {
+                $secureUrl = $this->uploadToCloudinary($file, $folder, $resourceType, $cloudUrl);
 
-            // Inject f_auto,q_auto into the Cloudinary URL to serve WebP/AVIF (for images) 
-            // and WebM/MP4 (for videos) automatically for optimal compression.
-            // EXCEPT for PDFs and SVGs because it would convert them into a raster image.
-            $ext = strtolower($file->getClientOriginalExtension());
-            if ($ext !== 'pdf' && $ext !== 'svg') {
-                return str_replace('/upload/', '/upload/f_auto,q_auto/', $result['secure_url']);
+                // Inject f_auto,q_auto into the Cloudinary URL to serve WebP/AVIF (for images)
+                // and WebM/MP4 (for videos) automatically for optimal compression.
+                // EXCEPT for PDFs and SVGs because it would convert them into a raster image.
+                $ext = strtolower($file->getClientOriginalExtension());
+                if ($ext !== 'pdf' && $ext !== 'svg') {
+                    return str_replace('/upload/', '/upload/f_auto,q_auto/', $secureUrl);
+                }
+
+                return $secureUrl;
             }
-
-            return $result['secure_url'];
-        } else {
-            // Local fallback (development)
-            return $file->store($folder, 'public');
         }
+
+        // Local Laravel storage (default for local/testing, or fallback if Cloudinary URL missing)
+        return $file->store($folder, 'public');
+    }
+
+    /**
+     * Perform the actual Cloudinary upload (isolated for clean unit testing).
+     */
+    protected function uploadToCloudinary(UploadedFile $file, string $folder, string $resourceType, string $cloudUrl): string
+    {
+        $cloudinary = new Cloudinary($cloudUrl);
+
+        $result = $cloudinary->uploadApi()->upload($file->getRealPath(), [
+            'folder' => $folder,
+            'resource_type' => $resourceType,
+            'access_mode' => 'public',
+            'overwrite' => true,
+        ]);
+
+        return (string) $result['secure_url'];
+    }
+
+    /**
+     * Perform the actual Cloudinary asset deletion (isolated for clean unit testing).
+     */
+    protected function destroyFromCloudinary(string $publicId, string $resourceType, string $cloudUrl): void
+    {
+        $cloudinary = new Cloudinary($cloudUrl);
+        $cloudinary->uploadApi()->destroy($publicId, [
+            'resource_type' => $resourceType,
+            'invalidate' => true,
+        ]);
     }
 
     /**
@@ -126,18 +177,21 @@ trait ImageUploadTrait
             return;
         }
 
-        // 1. Smart Detection: If it's a Cloudinary URL
+        $effectiveDisk = $this->resolveStorageDisk($disk);
+
+        // 1. Remote Cloudinary URL: ONLY destroy when active environment-aware disk is Cloudinary!
+        //    In local/testing environments, NEVER touch remote Cloudinary assets.
         if (str_contains($path, 'res.cloudinary.com')) {
+            if ($effectiveDisk !== 'cloudinary') {
+                return;
+            }
+
             $parsed = $this->parseCloudinaryUrl($path);
             if ($parsed && !empty($parsed['public_id'])) {
                 try {
                     $cloudUrl = config('cloudinary.cloud_url');
                     if ($cloudUrl) {
-                        $cloudinary = new Cloudinary($cloudUrl);
-                        $cloudinary->uploadApi()->destroy($parsed['public_id'], [
-                            'resource_type' => $parsed['resource_type'],
-                            'invalidate' => true,
-                        ]);
+                        $this->destroyFromCloudinary($parsed['public_id'], $parsed['resource_type'], $cloudUrl);
                     }
                 } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning("Failed to delete Cloudinary file: {$path}. Reason: " . $e->getMessage());
@@ -146,7 +200,7 @@ trait ImageUploadTrait
             return;
         }
 
-        // 2. Local Storage Deletion (when in development or path is a local relative path)
+        // 2. Local Storage Deletion (relative paths stored on Laravel's `public` disk)
         if (!str_starts_with($path, 'http')) {
             if (Storage::disk('public')->exists($path)) {
                 Storage::disk('public')->delete($path);

@@ -4,29 +4,35 @@ namespace Tests\Unit;
 
 use App\Traits\ImageUploadTrait;
 use Illuminate\Http\UploadedFile;
-use Tests\TestCase; // Using Laravel's TestCase to access config()
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
 
 class ImageUploadTraitTest extends TestCase
 {
-    // Create an anonymous class to use the trait
     private $traitObject;
 
     protected function setUp(): void
     {
         parent::setUp();
-        
+
         $this->traitObject = new class {
             use ImageUploadTrait;
 
-            // Expose the protected method for testing via a public wrapper
-            public function testFormatUrl($url, $extension)
+            public array $cloudinaryUploads = [];
+            public array $cloudinaryDestroys = [];
+
+            public function testResolveStorageDisk(?string $overrideDisk = null): string
             {
-                // Replicate the exact logic from the trait for unit testing purposes
-                $ext = strtolower($extension);
-                if ($ext !== 'pdf' && $ext !== 'svg') {
-                    return str_replace('/upload/', '/upload/f_auto,q_auto/', $url);
-                }
-                return $url;
+                return $this->resolveStorageDisk($overrideDisk);
+            }
+
+            public function testHandleFileUpload(
+                UploadedFile $file,
+                string $folder,
+                ?string $oldPath = null,
+                string $resourceType = 'image'
+            ): string {
+                return $this->handleFileUpload($file, $folder, $oldPath, $resourceType);
             }
 
             public function testParseCloudinaryUrl(string $url): ?array
@@ -38,37 +44,168 @@ class ImageUploadTraitTest extends TestCase
             {
                 $this->deleteFile($path, $disk);
             }
+
+            protected function uploadToCloudinary(UploadedFile $file, string $folder, string $resourceType, string $cloudUrl): string
+            {
+                $this->cloudinaryUploads[] = [
+                    'name' => $file->getClientOriginalName(),
+                    'folder' => $folder,
+                    'resource_type' => $resourceType,
+                    'cloud_url' => $cloudUrl,
+                ];
+
+                $ext = strtolower($file->getClientOriginalExtension());
+                return "https://res.cloudinary.com/demo/{$resourceType}/upload/v1234/{$folder}/mocked.{$ext}";
+            }
+
+            protected function destroyFromCloudinary(string $publicId, string $resourceType, string $cloudUrl): void
+            {
+                $this->cloudinaryDestroys[] = [
+                    'public_id' => $publicId,
+                    'resource_type' => $resourceType,
+                    'cloud_url' => $cloudUrl,
+                ];
+            }
         };
     }
 
-    public function test_it_appends_webp_optimization_for_images()
+    private function setAppEnvironment(string $env): void
     {
-        $originalUrl = 'https://res.cloudinary.com/demo/image/upload/v1234/sample.jpg';
-        
-        $optimizedUrl = $this->traitObject->testFormatUrl($originalUrl, 'jpg');
-        
-        $this->assertEquals('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v1234/sample.jpg', $optimizedUrl);
-        $this->assertStringContainsString('f_auto,q_auto', $optimizedUrl);
+        $this->app->detectEnvironment(fn () => $env);
     }
 
-    public function test_it_does_not_append_webp_optimization_for_pdfs()
+    public function test_it_resolves_public_disk_in_local_even_when_cloudinary_env_is_set()
     {
-        $originalUrl = 'https://res.cloudinary.com/demo/image/upload/v1234/resume.pdf';
-        
-        $optimizedUrl = $this->traitObject->testFormatUrl($originalUrl, 'pdf');
-        
-        $this->assertEquals('https://res.cloudinary.com/demo/image/upload/v1234/resume.pdf', $optimizedUrl);
-        $this->assertStringNotContainsString('f_auto,q_auto', $optimizedUrl);
+        $this->setAppEnvironment('local');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $this->assertEquals('public', $this->traitObject->testResolveStorageDisk());
     }
 
-    public function test_it_does_not_append_webp_optimization_for_svgs()
+    public function test_it_resolves_public_disk_in_testing_even_when_cloudinary_env_is_set()
     {
-        $originalUrl = 'https://res.cloudinary.com/demo/image/upload/v1234/animation.svg';
-        
-        $optimizedUrl = $this->traitObject->testFormatUrl($originalUrl, 'svg');
-        
-        $this->assertEquals('https://res.cloudinary.com/demo/image/upload/v1234/animation.svg', $optimizedUrl);
-        $this->assertStringNotContainsString('f_auto,q_auto', $optimizedUrl);
+        $this->setAppEnvironment('testing');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $this->assertEquals('public', $this->traitObject->testResolveStorageDisk());
+    }
+
+    public function test_it_resolves_cloudinary_disk_in_production_when_configured()
+    {
+        $this->setAppEnvironment('production');
+        config([
+            'filesystems.default' => 'public',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $this->assertEquals('cloudinary', $this->traitObject->testResolveStorageDisk());
+    }
+
+    public function test_it_falls_back_to_public_disk_in_production_when_cloudinary_is_not_configured()
+    {
+        $this->setAppEnvironment('production');
+        config([
+            'filesystems.default' => 'public',
+            'cloudinary.cloud_url' => null,
+        ]);
+
+        $this->assertEquals('public', $this->traitObject->testResolveStorageDisk());
+    }
+
+    public function test_local_upload_stores_locally_and_never_touches_cloudinary_even_replacing_prod_url()
+    {
+        Storage::fake('public');
+        $this->setAppEnvironment('local');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $file = UploadedFile::fake()->image('artwork.jpg');
+        $prodOldUrl = 'https://res.cloudinary.com/dxo65wdhr/image/upload/f_auto,q_auto/v1788915223/artworks/old123.jpg';
+
+        $storedPath = $this->traitObject->testHandleFileUpload($file, 'artworks', $prodOldUrl);
+
+        $this->assertStringStartsWith('artworks/', $storedPath);
+        $this->assertTrue(Storage::disk('public')->exists($storedPath));
+        $this->assertCount(0, $this->traitObject->cloudinaryUploads);
+        $this->assertCount(0, $this->traitObject->cloudinaryDestroys);
+    }
+
+    public function test_local_delete_never_destroys_production_cloudinary_asset()
+    {
+        $this->setAppEnvironment('local');
+        config([
+            'filesystems.default' => 'public',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@dxo65wdhr',
+        ]);
+
+        $prodUrl = 'https://res.cloudinary.com/dxo65wdhr/image/upload/f_auto,q_auto/v1788915223/artworks/mrqvgsepmrrhvijv9nio.png';
+        $this->traitObject->testDeleteFile($prodUrl);
+
+        $this->assertCount(0, $this->traitObject->cloudinaryDestroys);
+    }
+
+    public function test_production_upload_uses_cloudinary_appends_optimization_and_destroys_old_asset()
+    {
+        $this->setAppEnvironment('production');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $file = UploadedFile::fake()->image('sample.jpg');
+        $oldProdUrl = 'https://res.cloudinary.com/prodcloud/image/upload/f_auto,q_auto/v1700000000/artworks/old_item.png';
+
+        $resultUrl = $this->traitObject->testHandleFileUpload($file, 'artworks', $oldProdUrl);
+
+        $this->assertEquals('https://res.cloudinary.com/demo/image/upload/f_auto,q_auto/v1234/artworks/mocked.jpg', $resultUrl);
+        $this->assertCount(1, $this->traitObject->cloudinaryUploads);
+        $this->assertCount(1, $this->traitObject->cloudinaryDestroys);
+        $this->assertEquals('artworks/old_item', $this->traitObject->cloudinaryDestroys[0]['public_id']);
+        $this->assertEquals('image', $this->traitObject->cloudinaryDestroys[0]['resource_type']);
+    }
+
+    public function test_production_upload_does_not_append_optimization_for_pdfs_and_svgs()
+    {
+        $this->setAppEnvironment('production');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $pdf = UploadedFile::fake()->create('resume.pdf', 100, 'application/pdf');
+        $svg = UploadedFile::fake()->create('icon.svg', 10, 'image/svg+xml');
+
+        $pdfUrl = $this->traitObject->testHandleFileUpload($pdf, 'cv', null, 'auto');
+        $svgUrl = $this->traitObject->testHandleFileUpload($svg, 'skills');
+
+        $this->assertStringNotContainsString('f_auto,q_auto', $pdfUrl);
+        $this->assertStringNotContainsString('f_auto,q_auto', $svgUrl);
+    }
+
+    public function test_production_delete_destroys_cloudinary_asset_and_skips_external_non_cloudinary_urls()
+    {
+        $this->setAppEnvironment('production');
+        config([
+            'filesystems.default' => 'cloudinary',
+            'cloudinary.cloud_url' => 'cloudinary://key:secret@prodcloud',
+        ]);
+
+        $videoUrl = 'https://res.cloudinary.com/prodcloud/video/upload/f_auto,q_auto/v1722000000/projects/demo_video.mp4';
+        $this->traitObject->testDeleteFile($videoUrl);
+        $this->traitObject->testDeleteFile('https://example.com/external.jpg');
+        $this->traitObject->testDeleteFile(null);
+
+        $this->assertCount(1, $this->traitObject->cloudinaryDestroys);
+        $this->assertEquals('projects/demo_video', $this->traitObject->cloudinaryDestroys[0]['public_id']);
+        $this->assertEquals('video', $this->traitObject->cloudinaryDestroys[0]['resource_type']);
     }
 
     public function test_it_parses_cloudinary_image_url_with_transformations_and_folder()
@@ -101,13 +238,13 @@ class ImageUploadTraitTest extends TestCase
 
     public function test_it_deletes_local_file_from_public_disk()
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
-        \Illuminate\Support\Facades\Storage::disk('public')->put('projects/test.jpg', 'fake content');
+        Storage::fake('public');
+        Storage::disk('public')->put('projects/test.jpg', 'fake content');
 
-        $this->assertTrue(\Illuminate\Support\Facades\Storage::disk('public')->exists('projects/test.jpg'));
+        $this->assertTrue(Storage::disk('public')->exists('projects/test.jpg'));
 
         $this->traitObject->testDeleteFile('projects/test.jpg');
 
-        $this->assertFalse(\Illuminate\Support\Facades\Storage::disk('public')->exists('projects/test.jpg'));
+        $this->assertFalse(Storage::disk('public')->exists('projects/test.jpg'));
     }
 }

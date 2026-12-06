@@ -7,7 +7,6 @@ use App\Http\Requests\StorePhotoRequest;
 use App\Http\Requests\UpdatePhotoRequest;
 use App\Models\Photo;
 use App\Services\RevalidationService;
-use Cloudinary\Configuration\Configuration;
 use App\Traits\ImageUploadTrait;
 use Illuminate\Support\Facades\Storage;
 
@@ -141,6 +140,6 @@ class PhotoController extends Controller
             return $path;
         }
 
-        return Storage::url($path);
+        return Storage::disk('public')->url($path);
     }
 }

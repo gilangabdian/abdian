@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -27,10 +29,18 @@ class RevalidationService
         $baseUrl = rtrim($baseUrl, '/');
 
         try {
-            $response = Http::timeout(3)->post("{$baseUrl}/api/revalidate", [
-                'tag' => $tag,
-                'secret' => $secret,
-            ]);
+            $response = Http::timeout(10)
+                ->retry(
+                    2,
+                    300,
+                    fn (\Exception $e) => $e instanceof ConnectionException
+                        || ($e instanceof RequestException && $e->response->serverError()),
+                    false
+                )
+                ->post("{$baseUrl}/api/revalidate", [
+                    'tag' => $tag,
+                    'secret' => $secret,
+                ]);
 
             if ($response->successful()) {
                 Log::info("Next.js revalidation triggered successfully for tag: {$tag}.");
@@ -38,6 +48,7 @@ class RevalidationService
             }
 
             Log::warning("Next.js revalidation failed for tag: {$tag}.", [
+                'url' => "{$baseUrl}/api/revalidate",
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
