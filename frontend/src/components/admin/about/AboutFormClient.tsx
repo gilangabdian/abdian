@@ -1,27 +1,22 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Editor, useEditor, EditorContent, ReactNodeViewRenderer } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import ImageResize from "tiptap-extension-resize-image";
-import TextAlign from "@tiptap/extension-text-align";
-import Link from "@tiptap/extension-link";
-import Underline from "@tiptap/extension-underline";
-import Highlight from "@tiptap/extension-highlight";
-import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
-import { createLowlight, common } from "lowlight";
-import CodeBlockComponent from "@/components/admin/blogs/editor/CodeBlockComponent";
-import { RawHtml } from "@/components/admin/blogs/editor/RawHtml";
-import { Callout } from "@/components/admin/blogs/editor/Callout";
+import { useEditor, EditorContent } from "@tiptap/react";
 import BlogEditorToolbar from "@/components/admin/blogs/BlogEditorToolbar";
+import RichTextContent from "@/components/public/RichTextContent";
 import "highlight.js/styles/night-owl.css";
+import "@/styles/tiptap-editor.css";
 import { Icon } from "@iconify-icon/react";
 import { alertSuccess, alertError } from "@/lib/alert";
 import { getAboutPage, updateAboutPage } from "@/lib/api/about";
-import { formatGithubLinks } from "@/lib/github-link-formatter";
-
-const lowlight = createLowlight(common);
+import { injectFirstHeadingSpacing } from "@/lib/heading-utils";
+import {
+  createAdminTiptapExtensions,
+  promptEditorLink,
+  promptInsertHtmlEmbed,
+  uploadEditorImage,
+} from "@/lib/tiptap-editor-helpers";
 
 export default function AboutFormClient() {
   const router = useRouter();
@@ -43,7 +38,6 @@ export default function AboutFormClient() {
         }
       } catch (error) {
         console.error(error);
-        // No about data yet, that's fine
       } finally {
         setIsLoading(false);
       }
@@ -51,35 +45,11 @@ export default function AboutFormClient() {
     fetchAbout();
   }, []);
 
-  const extensions = React.useMemo(
-    () => [
-      StarterKit.configure({
-        codeBlock: false,
-      }),
-      CodeBlockLowlight.extend({
-        addNodeView() {
-          return ReactNodeViewRenderer(CodeBlockComponent);
-        },
-      }).configure({ lowlight }),
-      TextAlign.configure({
-        types: ["heading", "paragraph"],
-      }),
-      ImageResize.configure({
-        inline: false,
-        allowBase64: true,
-      }),
-      Link.configure({ openOnClick: false }),
-      Underline,
-      Highlight.configure({ multicolor: true }),
-      RawHtml,
-      Callout,
-    ],
-    [],
-  );
+  const extensions = useMemo(() => createAdminTiptapExtensions(), []);
 
   const editor = useEditor({
     extensions,
-    content: content,
+    content,
     immediatelyRender: false,
     onUpdate: ({ editor }) => {
       setContent(editor.getHTML());
@@ -90,10 +60,6 @@ export default function AboutFormClient() {
           "prose prose-neutral max-w-none min-h-[300px] outline-none p-4 md:p-8 text-sm md:text-base leading-relaxed prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-black prose-a:no-underline prose-a:text-black hover:prose-a:underline prose-a:decoration-black/20 hover:prose-a:decoration-black prose-a:underline-offset-4 prose-a:transition-all prose-a:duration-300 prose-img:rounded-lg prose-img:my-4 prose-pre:bg-neutral-900 prose-pre:text-neutral-100 prose-code:text-neutral-800 prose-blockquote:border-l-4 prose-blockquote:border-neutral-300 prose-blockquote:pl-4 prose-blockquote:py-1 prose-blockquote:text-neutral-400 prose-blockquote:not-italic prose-blockquote:my-6 [&_div.callout]:flex [&_div.callout]:my-6 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:relative [&_div.callout]:pl-6 [&_div.callout]:py-1 [&_div.callout]:text-sm [&_div.callout]:md:text-base [&_div.callout]:text-neutral-400 [&_div.callout]:not-italic [&_p:empty]:min-h-[1.5em] [&_p:empty]:block",
       },
       transformPastedHTML(html) {
-        // Prevent pasted text from being auto-converted to code snippets.
-        // When copying from browsers/devtools, the clipboard HTML often
-        // contains <code> tags that ProseMirror interprets as inline code.
-        // Replace <code> → <span> and <pre> → <div> to strip formatting.
         return html
           .replace(/<code(?:\s[^>]*)?>/gi, "<span>")
           .replace(/<\/code>/gi, "</span>")
@@ -101,8 +67,6 @@ export default function AboutFormClient() {
           .replace(/<\/pre>/gi, "</div>");
       },
       transformPastedText(text) {
-        // Prevent plain text paste from being auto-detected as code block.
-        // ProseMirror treats lines with 4+ leading spaces as code blocks.
         return text.replace(/\t/g, "  ").replace(/^ {4,}/gm, "");
       },
     },
@@ -115,100 +79,14 @@ export default function AboutFormClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor, isLoading]);
 
-  // Format GitHub links in the preview when it is open
-  useEffect(() => {
-    if (isPreviewOpen) {
-      const container = document.getElementById("about-preview-container");
-      if (container) {
-        formatGithubLinks(container);
-      }
-    }
-  }, [isPreviewOpen, content]);
-
-  const setLink = (editor: Editor | null) => {
-    if (!editor) return;
-    const previousUrl = editor.getAttributes("link").href;
-    const url = window.prompt("Masukkan URL:", previousUrl);
-
-    if (url === null) return;
-    if (url === "") {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  };
+  const preparedPreviewHtml = useMemo(
+    () => (content ? injectFirstHeadingSpacing(content) : ""),
+    [content],
+  );
 
   const triggerImageUpload = () => {
     if (imageInput.current) {
       imageInput.current.click();
-    }
-  };
-
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>, editor: Editor | null) => {
-    if (!editor) return;
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const Swal = (await import("sweetalert2")).default;
-    Swal.fire({
-      title: "Uploading image...",
-      allowOutsideClick: false,
-      didOpen: () => {
-        Swal.showLoading();
-      },
-    });
-
-    const formData = new FormData();
-    formData.append("image", file);
-
-    try {
-      const token = localStorage.getItem("token") || "";
-      const { uploadBlogImage } = await import("@/lib/api/blog");
-      const response = await uploadBlogImage(token, formData);
-      const data = await response.json();
-
-      if (response.ok && data.url) {
-        editor.chain().focus().setImage({ src: data.url }).run();
-        Swal.close();
-      } else {
-        throw new Error("Gagal mendapatkan URL gambar");
-      }
-    } catch (err) {
-      console.error(err);
-      alertError("Gagal mengunggah gambar");
-    }
-
-    event.target.value = "";
-  };
-
-  const insertHtmlEmbed = async (editor: Editor | null) => {
-    if (!editor) return;
-    const Swal = (await import("sweetalert2")).default;
-    const { value: htmlText } = await Swal.fire({
-      title: "Embed HTML/CSS/JS",
-      html: `
-        <div class="text-left font-mono text-sm mb-2 text-gray-700">
-          Kamu bisa paste kode gabungan <b>HTML</b>, <b>&lt;style&gt;</b> (CSS), dan <b>&lt;script&gt;</b> sekaligus di sini.
-          Sangat cocok untuk menyisipkan SVG Animasi atau iframe custom.
-        </div>
-        <textarea id="swal-input-html" class="w-full h-48 p-2 border-2 border-black font-mono text-sm" placeholder="<svg>...</svg>\\n<style>...</style>"></textarea>
-      `,
-      showCancelButton: true,
-      confirmButtonText: "Insert Embed",
-      confirmButtonColor: "#000",
-      preConfirm: () => {
-        const textarea = document.getElementById("swal-input-html") as HTMLTextAreaElement;
-        const html = textarea ? textarea.value : "";
-        if (!html) {
-          Swal.showValidationMessage("Kode HTML tidak boleh kosong");
-        }
-        return html;
-      },
-    });
-
-    if (htmlText) {
-      // @ts-ignore
-      editor.commands.insertRawHtml(htmlText);
     }
   };
 
@@ -220,6 +98,7 @@ export default function AboutFormClient() {
 
       if (response.ok) {
         await alertSuccess("About page updated successfully!");
+        router.refresh();
         router.push("/admin/dashboard");
       } else {
         const errorData = await response.json();
@@ -258,53 +137,18 @@ export default function AboutFormClient() {
             <label className="block font-bold font-mono mb-2 uppercase text-sm">Content</label>
             <BlogEditorToolbar
               editor={editor}
-              setLink={setLink}
-              insertHtmlEmbed={insertHtmlEmbed}
+              setLink={promptEditorLink}
+              insertHtmlEmbed={promptInsertHtmlEmbed}
               triggerImageUpload={triggerImageUpload}
             />
             <input
               type="file"
               ref={imageInput}
-              onChange={(e) => handleImageUpload(e, editor)}
+              onChange={(e) => uploadEditorImage(e, editor)}
               accept="image/*"
               className="hidden"
             />
             <div className="border-4 border-black bg-white min-h-[300px]">
-              <style>{`
-                .ProseMirror div.callout {
-                  position: relative !important;
-                }
-                .ProseMirror div.callout::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 1.5em;
-                  bottom: 1.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                /* Custom blockquote styling to match callout border */
-                .ProseMirror blockquote {
-                  position: relative !important;
-                  border-left: none !important;
-                  padding-left: 1.5rem !important;
-                }
-                .ProseMirror blockquote::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 0.5em;
-                  bottom: 0.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                                /* Links: selalu mode terang karena background editor putih pekat */
-                .ProseMirror a { font-weight: 600 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-                .ProseMirror a:hover { text-decoration-color: #171717 !important; }
-
-              `}</style>
               <EditorContent editor={editor} />
             </div>
           </div>
@@ -344,11 +188,11 @@ export default function AboutFormClient() {
         </div>
       </form>
 
-      {/* ── Preview Overlay ── */}
+      {/* ── Preview Overlay — Single Source of Truth matching /about (AboutClient) ── */}
       {isPreviewOpen && (
-        <div className="fixed inset-0 z-[100] bg-white dark:bg-neutral-950 overflow-y-auto">
+        <div className="public-theme fixed inset-0 z-[100] bg-white dark:bg-black overflow-y-auto">
           {/* Preview Header */}
-          <div className="sticky top-0 z-10 bg-white dark:bg-neutral-950 border-b-4 border-black dark:border-white p-4 flex justify-between items-center shadow-md">
+          <div className="sticky top-0 z-10 bg-white dark:bg-black border-b-4 border-black dark:border-white p-4 flex justify-between items-center shadow-md">
             <h2 className="font-black italic uppercase text-xl md:text-2xl flex items-center gap-2 text-black dark:text-white">
               <Icon icon="lucide:eye" className="text-2xl" />
               About Preview
@@ -361,63 +205,12 @@ export default function AboutFormClient() {
             </button>
           </div>
 
-          {/* Preview Body — sama persis styling halaman publik /about */}
-          <section className="min-h-screen flex justify-center py-24 px-4 sm:px-6 font-sans text-black dark:text-white">
-            <div className="container max-w-[650px] w-full flex flex-col mt-10 mx-auto">
-              <div className="flex flex-col space-y-4">
-                <span className="text-sm md:text-base text-neutral-500 dark:text-neutral-500">
-                  Preview — belum disimpan
-                </span>
-
-                <style>{`
-                  div.callout {
-                    position: relative !important;
-                  }
-                  div.callout::before {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 1.5em;
-                    bottom: 1.5em;
-                    width: 4px;
-                    background: #d4d4d8;
-                    border-radius: 2px;
-                  }
-                  .dark div.callout::before {
-                    background: #404040;
-                  }
-                  /* Custom blockquote styling to match callout border */
-                  .prose blockquote {
-                    position: relative !important;
-                    border-left: none !important;
-                    padding-left: 1.5rem !important;
-                  }
-                  .prose blockquote::before {
-                    content: '';
-                    position: absolute;
-                    left: 0;
-                    top: 0.5em;
-                    bottom: 0.5em;
-                    width: 4px;
-                    background: #d4d4d8;
-                    border-radius: 2px;
-                  }
-                                    .dark .prose blockquote::before {
-                    background: #404040;
-                  }
-                  /* Links: menyala di dark mode dan ada underline standby */
-                  .prose a { font-weight: 600 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-                  .dark .prose a { color: #e5e5e5 !important; text-decoration-color: #3f3f46 !important; }
-                  .prose a:hover { text-decoration-color: #171717 !important; }
-                  .dark .prose a:hover { text-decoration-color: #e5e5e5 !important; }
-                `}</style>
-
-                <div
-                  id="about-preview-container"
-                  className="prose prose-neutral dark:prose-invert max-w-none mt-4 text-sm md:text-base leading-relaxed prose-headings:font-bold prose-headings:tracking-tight prose-headings:text-black dark:prose-headings:text-white prose-a:underline prose-a:text-black dark:prose-a:text-white prose-a:decoration-black/20 dark:prose-a:decoration-white/20 hover:prose-a:decoration-black dark:hover:prose-a:decoration-white prose-a:underline-offset-4 prose-a:transition-all prose-a:duration-300 prose-img:rounded-lg prose-img:my-4 prose-pre:bg-neutral-900 prose-pre:text-neutral-100 prose-code:text-neutral-800 dark:prose-code:text-neutral-200 prose-blockquote:border-l-4 prose-blockquote:border-neutral-300 dark:prose-blockquote:border-neutral-700 prose-blockquote:pl-4 prose-blockquote:py-1 prose-blockquote:text-neutral-400 dark:prose-blockquote:text-neutral-500 prose-blockquote:not-italic prose-blockquote:my-6 [&_div.callout]:flex [&_div.callout]:my-6 [&_div.callout]:items-start [&_div.callout]:border-l-0 [&_div.callout]:border-neutral-300 [&_div.callout]:dark:border-neutral-700 [&_div.callout]:relative [&_div.callout]:pl-6 [&_div.callout]:py-1 [&_div.callout]:text-sm [&_div.callout]:md:text-base [&_div.callout]:text-neutral-400 [&_div.callout]:dark:text-neutral-500 [&_div.callout]:not-italic [&_p:empty]:min-h-[1.5em] [&_p:empty]:block"
-                  dangerouslySetInnerHTML={{ __html: content || "" }}
-                />
-              </div>
+          <section className="min-h-screen flex justify-center py-24 px-6 font-sans text-black dark:text-white">
+            <div className="container max-w-[560px] w-full flex flex-col space-y-4 mt-10 mx-auto">
+              <span className="text-sm md:text-base text-neutral-500 dark:text-neutral-500">
+                Preview — belum disimpan
+              </span>
+              <RichTextContent html={preparedPreviewHtml} variant="article" enableCodeHighlight />
             </div>
           </section>
         </div>

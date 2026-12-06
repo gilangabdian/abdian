@@ -63,6 +63,7 @@ export default function BlogsClient() {
         throw new Error(errJson?.message || "Gagal mengubah status publish blog");
       }
       const resJson = await response.json();
+      router.refresh();
       await alertSuccess(resJson.message || (!oldStatus ? "Blog berhasil dipublish" : "Blog berhasil dijadikan draft"));
     } catch (error) {
       console.error(error);
@@ -94,6 +95,7 @@ export default function BlogsClient() {
         if (!response.ok) throw new Error("Gagal menghapus");
 
         await alertSuccess("Artikel berhasil dihapus.");
+        router.refresh();
         fetchBlogs();
       } catch (error) {
         console.error(error);
@@ -126,6 +128,7 @@ export default function BlogsClient() {
         await alertSuccess(`${selectedIds.length} artikel berhasil dihapus.`);
         setSelectedIds([]);
         setIsSelectMode(false);
+        router.refresh();
         fetchBlogs();
       } catch (error) {
         console.error(error);

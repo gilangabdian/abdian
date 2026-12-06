@@ -1,6 +1,7 @@
 import React from "react";
 import { Editor, EditorContent } from "@tiptap/react";
 import BlogEditorToolbar from "./BlogEditorToolbar";
+import "@/styles/tiptap-editor.css";
 
 interface BlogEditorProps {
   form: {
@@ -160,63 +161,6 @@ export default function BlogEditor({
               className="hidden"
             />
             <div className="border-4 border-black bg-white min-h-[300px]">
-              <style>{`
-                .ProseMirror div.callout {
-                  position: relative !important;
-                }
-                .ProseMirror div.callout p { color: #a3a3a3 !important; }
-                .ProseMirror div.callout::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 1.5em;
-                  bottom: 1.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                .ProseMirror blockquote {
-                  position: relative !important;
-                  border-left: none !important;
-                  padding-left: 1.5rem !important;
-                }
-                .ProseMirror blockquote::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 0.5em;
-                  bottom: 0.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                .ProseMirror p:empty::before { content: "\\00a0"; display: inline-block; }
-                .ProseMirror p { color: #52525b !important; font-size: 16px; line-height: 28px }
-                .ProseMirror a { font-weight: 600 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-                .ProseMirror a:hover { text-decoration-color: #171717 !important; }
-                .ProseMirror img { display: block; margin: 1.5em auto; max-width: 100%; height: auto; }
-                .ProseMirror h2, .ProseMirror h3 { position: relative;  font-weight:normal; }
-                .ProseMirror h2::before, .ProseMirror h3::before { content: "#"; position: absolute; left: -1em; opacity: 0; color: #a3a3a3; transition: opacity 0.2s ease-in-out; }
-                .ProseMirror h2:hover::before, .ProseMirror h3:hover::before { opacity: 1; }
-                .ProseMirror ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
-                .ProseMirror ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
-                .ProseMirror li { margin-bottom: 0.5em; }
-                .ProseMirror code::before,
-                .ProseMirror code::after {
-                  content: none !important;
-                }
-                .ProseMirror code:not(pre code) {
-                  background-color: #f4f4f5;
-                  color: #18181b;
-                  border: 1px solid #e4e4e7;
-                  border-radius: 0.375rem;
-                  padding: 0.125rem 0.375rem;
-                  font-size: 0.875em;
-                  font-weight: 500;
-                  word-break: break-word;
-                  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-                }
-              `}</style>
               <EditorContent editor={editorId} />
             </div>
           </div>
@@ -236,63 +180,6 @@ export default function BlogEditor({
               className="hidden"
             />
             <div className="border-4 border-black bg-white min-h-[300px]">
-              <style>{`
-                .ProseMirror div.callout {
-                  position: relative !important;
-                }
-                .ProseMirror div.callout p { color: #a3a3a3 !important; }
-                .ProseMirror div.callout::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 1.5em;
-                  bottom: 1.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                .ProseMirror blockquote {
-                  position: relative !important;
-                  border-left: none !important;
-                  padding-left: 1.5rem !important;
-                }
-                .ProseMirror blockquote::before {
-                  content: '';
-                  position: absolute;
-                  left: 0;
-                  top: 0.5em;
-                  bottom: 0.5em;
-                  width: 4px;
-                  background: #d4d4d8;
-                  border-radius: 2px;
-                }
-                .ProseMirror p:empty::before { content: "\\00a0"; display: inline-block; }
-                .ProseMirror p { color: #52525b !important; font-size: 16px; line-height: 28px }
-                .ProseMirror a { font-weight: 600 !important; color: #000000 !important; text-decoration: underline !important; text-decoration-color: #d4d4d8 !important; text-underline-offset: 2px !important; transition: all 0.2s ease-in-out; }
-                .ProseMirror a:hover { text-decoration-color: #171717 !important; }
-                .ProseMirror img { display: block; margin: 1.5em auto; max-width: 100%; height: auto; }
-                .ProseMirror h2, .ProseMirror h3 { position: relative;  font-weight:normal; }
-                .ProseMirror h2::before, .ProseMirror h3::before { content: "#"; position: absolute; left: -1em; opacity: 0; color: #a3a3a3; transition: opacity 0.2s ease-in-out; }
-                .ProseMirror h2:hover::before, .ProseMirror h3:hover::before { opacity: 1; }
-                .ProseMirror ul { list-style-type: disc; padding-left: 1.5em; margin-bottom: 1em; }
-                .ProseMirror ol { list-style-type: decimal; padding-left: 1.5em; margin-bottom: 1em; }
-                .ProseMirror li { margin-bottom: 0.5em; }
-                .ProseMirror code::before,
-                .ProseMirror code::after {
-                  content: none !important;
-                }
-                .ProseMirror code:not(pre code) {
-                  background-color: #f4f4f5;
-                  color: #18181b;
-                  border: 1px solid #e4e4e7;
-                  border-radius: 0.375rem;
-                  padding: 0.125rem 0.375rem;
-                  font-size: 0.875em;
-                  font-weight: 500;
-                  word-break: break-word;
-                  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-                }
-              `}</style>
               <EditorContent editor={editorEn} />
             </div>
           </div>

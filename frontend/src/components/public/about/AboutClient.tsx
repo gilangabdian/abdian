@@ -7,28 +7,12 @@ import TableOfContents from "@/components/global/TableOfContents";
 import ImageLightbox from "@/components/global/ImageLightbox";
 import RichTextContent from "@/components/public/RichTextContent";
 import { useTableOfContents } from "@/hooks/useTableOfContents";
+import { injectFirstHeadingSpacing } from "@/lib/heading-utils";
 
 interface AboutClientProps {
   initialProfile: Profile | null;
   aboutContent: string | null;
   aboutUpdatedAt: string | null;
-}
-
-/**
- * Injects a spacer after the very first heading (h1-h3) to preserve
- * the generous spacing before the first paragraph of content.
- */
-function injectFirstHeadingSpacing(html: string): string {
-  if (!html) return html;
-
-  const headingMatch = html.match(/<\/(h[1-3])>/i);
-  if (headingMatch && headingMatch.index !== undefined) {
-    const closeTagEnd = headingMatch.index + headingMatch[0].length;
-    const spacerHtml = `<div class="h-8" aria-hidden="true"></div>`;
-    return html.slice(0, closeTagEnd) + spacerHtml + html.slice(closeTagEnd);
-  }
-
-  return html;
 }
 
 export default function AboutClient({ aboutContent }: AboutClientProps) {

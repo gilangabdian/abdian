@@ -55,3 +55,20 @@ export function injectHeadingIds(html: string): ProcessedHtml {
 
   return { processedHtml, toc };
 }
+
+/**
+ * Injects a spacer after the very first heading (h1-h3) to preserve
+ * the generous spacing before the first paragraph of content on /about.
+ */
+export function injectFirstHeadingSpacing(html: string): string {
+  if (!html) return html;
+
+  const headingMatch = html.match(/<\/(h[1-3])>/i);
+  if (headingMatch && headingMatch.index !== undefined) {
+    const closeTagEnd = headingMatch.index + headingMatch[0].length;
+    const spacerHtml = `<div class="h-8" aria-hidden="true"></div>`;
+    return html.slice(0, closeTagEnd) + spacerHtml + html.slice(closeTagEnd);
+  }
+
+  return html;
+}
