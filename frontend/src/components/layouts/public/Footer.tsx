@@ -14,8 +14,8 @@ export default function Footer() {
       className="w-full bg-transparent text-black dark:text-white relative pb-8 lg:pb-8 px-6 flex justify-center z-50 transition-colors duration-300"
     >
       <div className="w-full max-w-[560px] mx-auto text-left">
-        <div className="text-sm font-sans text-neutral-500 dark:text-neutral-600">
-          &copy; {new Date().getFullYear()} Gilang Abdian
+        <div className="text-sm font-sans text-neutral-400/60 dark:text-neutral-600">
+          &copy; 2026 Gilang Abdian
         </div>
       </div>
     </footer>
