@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { injectHeadingIds, type TocItem } from "@/lib/heading-utils";
 import { formatInlineCode } from "@/lib/inline-code-utils";
-import { formatGithubLinks } from "@/lib/github-link-formatter";
+import { formatGithubLinksHtml } from "@/lib/github-link-formatter";
 
 export interface RichTextContentProps {
   html: string;
@@ -54,6 +54,8 @@ const RichTextContent = React.memo(
         currentHtml = formatInlineCode(currentHtml);
       }
 
+      currentHtml = formatGithubLinksHtml(currentHtml);
+
       return { processedHtml: currentHtml, toc: extractedToc };
     }, [html, enableHeadingToc, enableInlineCode]);
 
@@ -66,8 +68,6 @@ const RichTextContent = React.memo(
     useEffect(() => {
       const container = contentRef.current;
       if (!container) return;
-
-      formatGithubLinks(container);
 
       if (enableStaggerAnimate) {
         const elements = container.querySelectorAll("p, h2, h3");

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useMemo } from "react";
 import { Project } from "@/types";
-import { formatGithubLinks } from "@/lib/github-link-formatter";
+import { formatGithubLinksHtml } from "@/lib/github-link-formatter";
 
 interface ProjectCardProps {
   project: Project;
@@ -15,13 +15,10 @@ const ProjectCard = React.memo(function ProjectCard({
   dataAnimate,
   staggerIndex,
 }: ProjectCardProps) {
-  const contentRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (contentRef.current) {
-      formatGithubLinks(contentRef.current);
-    }
-  }, [project.description]);
+  const formattedDescription = useMemo(
+    () => formatGithubLinksHtml(project.description || ""),
+    [project.description],
+  );
 
   const renderMedia = () => {
     // 1. Video priority
@@ -139,9 +136,8 @@ const ProjectCard = React.memo(function ProjectCard({
 
           {hasDescription && project.description && (
             <div
-              ref={contentRef}
               className="markdown-preview font-sans text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed break-words [&_a]:break-all [&_a]:relative [&_a]:z-20 prose prose-sm dark:prose-invert max-w-none [&_ul]:pl-[1.15rem] [&_ul]:ml-0 [&_ol]:pl-[1.25rem] [&_ol]:ml-0"
-              dangerouslySetInnerHTML={{ __html: project.description }}
+              dangerouslySetInnerHTML={{ __html: formattedDescription }}
             />
           )}
         </div>
