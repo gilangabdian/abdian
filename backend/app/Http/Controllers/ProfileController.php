@@ -120,7 +120,7 @@ class ProfileController extends Controller
     public function index()
     {
         $profile = Profile::first();
-        $contacts = Contact::whereRaw('LOWER(platform_name) != ?', ['email'])->get();
+        $contacts = Contact::all();
 
         if ($profile) {
             if (is_array($profile->hero_photos)) {

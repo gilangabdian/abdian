@@ -243,7 +243,7 @@ class ProfileApiTest extends TestCase
             ->assertJsonValidationErrors(['name']);
     }
 
-    public function test_profile_index_filters_out_email_social_media()
+    public function test_profile_index_includes_email_in_social_media()
     {
         // Create profile
         Profile::create([
@@ -254,7 +254,7 @@ class ProfileApiTest extends TestCase
             'bio' => 'Hello',
         ]);
 
-        // Create some contacts
+        // Create some contacts including Email
         \App\Models\Contact::create([
             'platform_name' => 'GitHub',
             'url' => 'https://github.com',
@@ -268,13 +268,13 @@ class ProfileApiTest extends TestCase
         ]);
 
         \App\Models\Contact::create([
-            'platform_name' => 'Email', // Mixed case to test case-insensitivity
+            'platform_name' => 'Email',
             'url' => 'mailto:test@example.com',
             'icon' => 'mdi:email',
         ]);
 
         \App\Models\Contact::create([
-            'platform_name' => 'email', // Lower case
+            'platform_name' => 'email',
             'url' => 'mailto:test2@example.com',
             'icon' => 'mdi:email',
         ]);
@@ -282,9 +282,9 @@ class ProfileApiTest extends TestCase
         $response = $this->getJson('/api/profile');
 
         $response->assertStatus(200)
-            ->assertJsonCount(2, 'social_media')
-            ->assertJsonMissing(['platform_name' => 'Email'])
-            ->assertJsonMissing(['platform_name' => 'email']);
+            ->assertJsonCount(4, 'social_media')
+            ->assertJsonFragment(['platform_name' => 'Email', 'url' => 'mailto:test@example.com'])
+            ->assertJsonFragment(['platform_name' => 'email', 'url' => 'mailto:test2@example.com']);
     }
 
     public function test_admin_can_toggle_show_profile_picture()

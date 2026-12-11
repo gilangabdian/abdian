@@ -517,13 +517,13 @@ export default function Hero({
             <div className="hero-stagger-item mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
               {profile.social_media.map((social, index) => {
                 const label = social.platform_name || (social as any).name || "Link";
+                const isMailto = social.url?.toLowerCase().startsWith("mailto:");
                 return (
                   <a
                     key={social.id ?? `${index}-${label}`}
                     href={social.url}
                     aria-label={label}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    {...(!isMailto ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                     className="inline-flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors duration-200">
                     <Icon icon={social.icon} className="w-5 h-5" />
                   </a>
@@ -608,18 +608,21 @@ export default function Hero({
           <div className="hero-content flex flex-col md:flex-row items-start md:items-center gap-2 text-xs font-bold">
             <span className="whitespace-nowrap text-[#404040] dark:text-[#a3a3a3]">Find me on:</span>
             <div className="flex flex-wrap gap-2">
-              {profile.social_media?.map((social: any, index) => (
-                <a
-                  key={`${index}-${social.name}`}
-                  href={social.url}
-                  aria-label={social.name}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-1.5 border border-black/20 dark:border-white/20 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 hover:shadow-sm transition-all duration-200"
-                  title={social.name}>
-                  <Icon icon={social.icon} className="w-4 h-4 text-black dark:text-white" />
-                </a>
-              ))}
+              {profile.social_media?.map((social: any, index) => {
+                const label = social.platform_name || social.name || "Link";
+                const isMailto = social.url?.toLowerCase().startsWith("mailto:");
+                return (
+                  <a
+                    key={social.id ?? `${index}-${label}`}
+                    href={social.url}
+                    aria-label={label}
+                    {...(!isMailto ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="p-1.5 border border-black/20 dark:border-white/20 rounded-lg hover:bg-gray-50 dark:hover:bg-white/5 hover:shadow-sm transition-all duration-200"
+                  >
+                    <Icon icon={social.icon} className="w-4 h-4 text-black dark:text-white" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 
