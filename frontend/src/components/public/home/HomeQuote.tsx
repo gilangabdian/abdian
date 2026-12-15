@@ -53,13 +53,15 @@ export default function HomeQuote() {
 
   return (
     <figure
-      className={`min-h-[3.5rem] text-left transition-opacity duration-500 ${
-        quote ? "opacity-100" : "opacity-0"
-      }`}
+      className={`min-h-[4.5rem] text-left transition-opacity duration-500 ${quote ? "opacity-100" : "opacity-0"
+        }`}
       aria-live="polite"
     >
       {quote && (
         <>
+          <span className="block mb-1.5 text-[11px] tracking-wide text-neutral-400/70 dark:text-neutral-500/80">
+            note to self
+          </span>
           <blockquote className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400 italic">
             &ldquo;{quote.text}&rdquo;
           </blockquote>
