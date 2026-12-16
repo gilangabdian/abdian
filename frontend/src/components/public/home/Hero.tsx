@@ -7,7 +7,6 @@ import { Profile } from "@/types";
 import { Icon } from "@iconify-icon/react";
 // import LeaveMark from "./LeaveMark";
 import LiveStatus from "./LiveStatus";
-import HomeQuote from "./HomeQuote";
 import RichTextContent from "@/components/public/RichTextContent";
 
 type Decoration = {
@@ -507,10 +506,6 @@ export default function Hero({
             <div className="hero-stagger-item">
               <RichTextContent html={profile.about.about_description} variant="compact" enableCodeHighlight />
             </div>
-          </div>
-
-          <div className="hero-stagger-item mt-6 md:mt-8">
-            <HomeQuote />
           </div>
 
           {profile.social_media && profile.social_media.length > 0 && (
