@@ -115,13 +115,15 @@
   text-decoration-color: var(--link-underline-hover) !important;
 }
 
-/* Subtle hover underline variant (used in Footer) */
+/* Subtle underline variant (used exclusively in Footer) */
 .link-underline--subtle {
-  --link-underline-hover: #a3a3a3;
+  --link-underline-color: #e5e5e5;
+  --link-underline-hover: #b5b5b5;
 }
 
 .dark .link-underline--subtle {
-  --link-underline-hover: #737373;
+  --link-underline-color: #262626;
+  --link-underline-hover: #525252;
 }
 
 /* Images */
