@@ -71,27 +71,57 @@
   line-height: 24px;
 }
 
-/* Links (GitHub pill badges handled separately in globals.css) */
+/* Links (Single Source of Truth for prose links, .ProseMirror editor links, & .link-underline; GitHub pill badges handled separately in globals.css) */
 .tiptap-prose a:not([data-github-formatted="true"]) {
   font-weight: 400 !important;
   color: #000000 !important;
-  text-decoration: underline !important;
-  text-decoration-color: #d4d4d8 !important;
-  text-underline-offset: 2px !important;
-  transition: all 0.2s ease-in-out;
 }
 
 .dark .tiptap-prose a:not([data-github-formatted="true"]) {
   color: #e5e5e5 !important;
-  text-decoration-color: #3f3f46 !important;
 }
 
-.tiptap-prose a:not([data-github-formatted="true"]):hover {
-  text-decoration-color: #171717 !important;
+.tiptap-prose a:not([data-github-formatted="true"]),
+.ProseMirror a,
+.link-underline {
+  --link-underline-color: #d4d4d8;
+  --link-underline-hover: #171717;
+  text-decoration: underline !important;
+  text-decoration-thickness: 0.4px !important;
+  text-decoration-skip-ink: none !important;
+  text-decoration-color: var(--link-underline-color) !important;
+  text-underline-offset: 0.24em !important;
+  transition: color 0.2s ease-in-out, text-decoration-color 0.2s ease-in-out;
 }
 
-.dark .tiptap-prose a:not([data-github-formatted="true"]):hover {
-  text-decoration-color: #e5e5e5 !important;
+.dark .tiptap-prose a:not([data-github-formatted="true"]),
+.dark .link-underline {
+  --link-underline-color: #3f3f46;
+  --link-underline-hover: #e5e5e5;
+}
+
+/* Admin forms (.admin-theme) & Tiptap editors (.ProseMirror) always render on a light surface,
+ * even when <html class="dark"> is active from the public site. */
+.dark .admin-theme .link-underline,
+.dark .ProseMirror a {
+  --link-underline-color: #d4d4d8;
+  --link-underline-hover: #171717;
+}
+
+.tiptap-prose a:not([data-github-formatted="true"]):hover,
+.ProseMirror a:hover,
+.link-underline:hover,
+.group:hover .link-underline {
+  text-decoration-color: var(--link-underline-hover) !important;
+}
+
+/* Subtle hover underline variant (used in Footer) */
+.link-underline--subtle {
+  --link-underline-hover: #a3a3a3;
+}
+
+.dark .link-underline--subtle {
+  --link-underline-hover: #737373;
 }
 
 /* Images */

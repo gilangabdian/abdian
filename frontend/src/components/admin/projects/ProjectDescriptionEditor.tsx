@@ -29,7 +29,7 @@ export default function ProjectDescriptionEditor({ value, onChange }: ProjectDes
     },
     editorProps: {
       attributes: {
-        class: "prose prose-sm md:prose-base max-w-none focus:outline-none min-h-[150px] text-gray-900 [&_p]:text-gray-900 [&_h1]:text-gray-900 [&_h2]:text-gray-900 [&_li]:text-gray-900 prose-a:text-black prose-a:underline prose-a:decoration-black/30 hover:prose-a:decoration-black prose-a:underline-offset-4 prose-a:transition-colors",
+        class: "prose prose-sm md:prose-base max-w-none focus:outline-none min-h-[150px] text-gray-900 [&_p]:text-gray-900 [&_h1]:text-gray-900 [&_h2]:text-gray-900 [&_li]:text-gray-900 prose-a:text-black",
       },
     },
   });

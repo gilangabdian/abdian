@@ -586,7 +586,7 @@ export default function SkillClient() {
             </div>
             <p className="text-xs mt-1 text-gray-500 font-mono">
               *Code otomatis terisi jika memilih dari saran. Atau cari manual di{" "}
-              <a href="https://icones.js.org/" target="_blank" rel="noreferrer" className="font-bold text-black underline">Icones</a>.
+              <a href="https://icones.js.org/" target="_blank" rel="noreferrer" className="link-underline font-bold text-black">Icones</a>.
             </p>
           </div>
 

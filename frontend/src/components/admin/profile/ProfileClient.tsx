@@ -554,7 +554,7 @@ export default function ProfileClient() {
                   {currentCvPath && !cvFile && (
                     <div className="mt-2 text-xs font-mono">
                       Current CV:
-                      <a href={currentCvPath} target="_blank" rel="noreferrer" className="text-black ml-1 underline font-bold hover:text-black">
+                      <a href={currentCvPath} target="_blank" rel="noreferrer" className="link-underline text-black ml-1 font-bold hover:text-black">
                         View PDF
                       </a>
                     </div>

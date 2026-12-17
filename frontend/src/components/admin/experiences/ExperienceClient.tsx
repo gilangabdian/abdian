@@ -512,7 +512,7 @@ export default function ExperienceClient({ initialExperiences }: ExperienceClien
                         href={exp.company_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-black font-semibold mr-2 underline decoration-neutral-300 decoration-1 hover:decoration-black hover:decoration-2 underline-offset-4 transition-all duration-300"
+                        className="link-underline text-black font-semibold mr-2"
                       >
                         {exp.company_name}
                       </a>

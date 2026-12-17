@@ -47,7 +47,7 @@ export default function TableOfContents({
               <li key={`${index}-${item.id}`} className={`w-fit ${item.level === "h3" ? "ml-4 text-xs" : ""}`}>
                 <span
                   onClick={(e) => onScrollToHeading(e, item.id)}
-                  className="cursor-pointer border-b border-neutral-300 dark:border-neutral-700 hover:border-black dark:hover:border-white text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-all leading-snug">
+                  className="cursor-pointer link-underline text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white leading-snug">
                   {item.text}
                 </span>
               </li>

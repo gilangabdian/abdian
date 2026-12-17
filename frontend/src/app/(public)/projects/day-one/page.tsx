@@ -114,7 +114,7 @@ export default async function SimpleProjectPage() {
           {projects.map((project) => (
             <div key={project.id}>
               <a
-                className="underline text-black dark:text-white decoration-black/20 hover:decoration-black dark:decoration-white/20 dark:hover:decoration-white underline-offset-4 transition-all duration-300"
+                className="link-underline text-black dark:text-white"
                 href={project.url}
                 target="_blank"
                 rel="noopener noreferrer">

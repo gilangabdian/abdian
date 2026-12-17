@@ -246,7 +246,7 @@ export default function ContactClient() {
             </div>
             <p className="text-xs mt-1 text-gray-500 font-mono">
               *Cari kode icon di{" "}
-              <a href="https://icones.js.org/" target="_blank" className="font-bold text-black underline">
+              <a href="https://icones.js.org/" target="_blank" rel="noopener noreferrer" className="link-underline font-bold text-black">
                 Icones.js.org
               </a>
             </p>

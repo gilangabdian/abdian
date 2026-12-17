@@ -121,7 +121,7 @@ export default function Experience({ experiences = [] }: ExperienceProps) {
                         href={exp.company_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-black font-semibold dark:text-white mr-2 underline decoration-neutral-300 dark:decoration-neutral-600 decoration-1 hover:decoration-black dark:hover:decoration-white hover:decoration-2 underline-offset-4 transition-all duration-300">
+                        className="link-underline text-black font-semibold dark:text-white mr-2">
                         {exp.company_name}
                       </a>
                     ) : (

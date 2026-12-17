@@ -15,7 +15,15 @@ export default function Footer() {
     >
       <div className="w-full max-w-[560px] mx-auto text-left">
         <div className="text-sm font-sans text-neutral-400/60 dark:text-neutral-600">
-          &copy; 2026 Gilang Abdian
+          <a
+            href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-underline link-underline--subtle"
+          >
+            CC BY-NC-SA 4.0
+          </a>{" "}
+          2026 &copy; Gilang Abdian
         </div>
       </div>
     </footer>
